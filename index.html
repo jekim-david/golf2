@@ -182,7 +182,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-160014';
+const BUILD='20261203-161607';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -860,7 +860,7 @@ function poseGolfer(al,hg,sway,putt,breath,ext){
   limbUpd(g.hemL,hL,kL,aL,pL,g.legP,.29,.33,.022);limbUpd(g.hemR,hR,kR,aR,pR,g.legP,.29,.33,.022);
   limbUpd(g.soL,hL,kL,aL,pL,g.legP,1.86,2.04,.004);limbUpd(g.soR,hR,kR,aR,pR,g.legP,1.86,2.04,.004)}
  g.ftL.position.copy(aL);g.ftL.rotation.set(0,.25,0);g.ftR.position.copy(aR);g.ftR.rotation.set(0,-.1+lift*5,lift*7);
- if(g.mh)mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt)}
+ if(g.mh)mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look)}
 /* ---------- MakeHuman golfers (CC0 models built with MPFB): a skinned body driven by the same procedural swing.
    The old jointed body stays in the scene graph (hidden) and supplies pelvis / chest / head orientation; arms and legs are re-solved with the model's own bone lengths. ---------- */
 const MH={},MHK={hs:.86,eye:[.0715,.013,0],wrist:.065};
@@ -903,16 +903,19 @@ function mhAttach(g){const M=MH[g.f];if(!M||g.mh)return;
  g.chest.children.forEach(o=>{if(o!==g.head)o.visible=false});g.head.children.forEach(o=>o.visible=false);
  M.meshes.forEach(o=>{const m=o.material;if(!m.userData.base){m.userData.base=m.color.clone();g.mats.push(m)}});
  g.mh=M}
-function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt){const M=g.mh,B=M.B;
+const CLKN=[.036,.038,.043,.046,.049,.051,.054,.04];
+function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
  M.rest.forEach((q,b)=>b.quaternion.copy(q));B.pelvis.position.copy(M.pelP||(M.pelP=B.pelvis.position.clone()));M.wrap.updateMatrixWorld(true);
  const Q=o=>mhRQ(g,o),R=b=>M.rw.get(b);
  /* pelvis */
- const pp=M.pel0.clone().add(_w3.copy(g.pel.position).sub(new THREE.Vector3(-.03,.925,0)));
+ const pp=M.pel0.clone().add(_w3.copy(g.pel.position).sub(new THREE.Vector3(-.03,.925,0)));pp.y-=CLKN[club]||.03;pp.x-=(CLKN[club]||.03)*.5;
  B.pelvis.position.copy(B.pelvis.parent.worldToLocal(g.root.localToWorld(pp)));
  const qp=Q(g.pel).multiply(_q1.setFromAxisAngle(ZAX,-tilt*.55)),qc=Q(g.chest),qh=Q(g.head);
  mhSetQ(g,B.pelvis,qp.clone().multiply(R(B.pelvis)));
  [[B.spine_01,.35],[B.spine_02,.7],[B.spine_03,1]].forEach(([b,t])=>mhSetQ(g,b,qp.clone().slerp(qc,t).multiply(R(b))));
- mhSetQ(g,B.neck_01,qc.clone().slerp(qh,.5).multiply(R(B.neck_01)));mhSetQ(g,B.head,qh.clone().multiply(R(B.head)));
+ let qH=qh;if(look>0){const A=AD[club]||AD[3],hp=mhRL(g,B.head),fv=new THREE.Vector3(A.D,.03,0).sub(hp).normalize(),zv=new THREE.Vector3().crossVectors(fv,UP).normalize(),yv=new THREE.Vector3().crossVectors(zv,fv);
+  qH=qh.clone().slerp(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fv,yv,zv)),look*.85)}
+ mhSetQ(g,B.neck_01,qc.clone().slerp(qH,.5).multiply(R(B.neck_01)));mhSetQ(g,B.head,qH.clone().multiply(R(B.head)));
  /* arms: wrists sit up the grip from the hand centres */
  [[B.upperarm_l,B.lowerarm_l,B.hand_l,hand,PL],[B.upperarm_r,B.lowerarm_r,B.hand_r,hand2,PR]].forEach(([u,l,h,T,pole])=>{
   const S=mhRL(g,u),W=T.clone().addScaledVector(cd,-MHK.wrist),E=ik(S,W,M.la[0],M.la[1],pole);

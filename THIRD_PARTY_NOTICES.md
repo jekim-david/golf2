@@ -37,5 +37,11 @@ THE SOFTWARE.
 - 라이선스: SIL Open Font License 1.1 — https://openfontlicense.org
 - 출처: https://fonts.google.com/specimen/Jua
 
+## Poly Haven 사진 자료 (assets 폴더)
+- 용도: 하늘 배경과 조명, 잔디·모래 질감, 나뭇잎·솔잎·나무껍질 질감
+- 라이선스: CC0 1.0 (퍼블릭 도메인, 상업적 사용 가능, 출처 표시 의무 없음) — https://polyhaven.com/license
+- 원본: Kloofendal 48d Partly Cloudy (Pure Sky), Leafy Grass, Sand 01, Bark Brown 02, Tree Small 02(잎), Fir Tree 01(솔잎) — https://polyhaven.com
+- 게임용으로 크기를 줄이고 잘라 다시 구성했습니다.
+
 ## 직접 제작한 요소
-골퍼 모델, 코스와 지형, 나무, 바다와 설산 배경, 효과음, 아이콘은 외부 이미지·음원 파일 없이 게임 코드 안에서 직접 생성됩니다.
+골퍼 모델, 코스 배치와 지형, 나무 형태, 바다와 설산 배경, 효과음, 아이콘은 게임 코드 안에서 직접 생성됩니다.

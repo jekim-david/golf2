@@ -182,7 +182,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-165942';
+const BUILD='20261203-173042';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1005,7 +1005,7 @@ let bTimer=0;
 function banner(t,s,col_,ms){$('bt').textContent=t;$('bt').style.color=col_||'#fff';$('bs').textContent=s||'';$('banner').classList.add('on');clearTimeout(bTimer);bTimer=setTimeout(()=>$('banner').classList.remove('on'),ms||1400)}
 let warnT=0;function flash(t){warnT=1.6;$('hint').textContent=t;$('hint').className='warn'}
 function hintText(){if(warnT>0)return;let t='';
- if(st==='aim')t=isPutt()?'오른쪽을 아래로 당겨 거리를 맞추고, 커서가 스윗스팟에 올 때 떼세요 · 노란 점이 흘러가는 쪽이 내리막':ptr.bal?'오른손으로 스윙 패드를 아래로 당기세요':'왼손 밸런스를 누른 뒤 오른손으로 스윙 · 위쪽을 드래그하면 방향 조정';
+ if(st==='aim')t=isPutt()?'오른쪽을 아래로 당겨 거리를 맞추고, 커서가 스윗스팟에 올 때 떼세요 · 노란 점이 흘러가는 쪽이 내리막':ptr.bal?'오른손을 당길수록 스윙이 커지고 타점이 빨리 움직여요 · 손을 떼면 임팩트':'왼손 밸런스를 당길수록 빨라져 거리↑·타점 영역↑ · 오른손으로 스윙 · 위쪽 드래그로 방향';
  else if(st==='swing')t='';
  else if(st==='fly')t='화면을 탭하면 빨리 감기';
  else if(st==='bird'||(st==='intro'&&ov&&ov.o))t='탭하면 건너뛰기';
@@ -1074,8 +1074,9 @@ const KD=.0027,KL=.0009;
 function airStep(o,h,lift){const sp=Math.hypot(o.vx,o.vy,o.vh);o.vx+=(o.ax-KD*sp*o.vx)*h;o.vy+=(o.ay-KD*sp*o.vy)*h;o.vh+=(-G_-KD*sp*o.vh+lift*sp*sp)*h;o.x+=o.vx*h;o.y+=o.vy*h;o.z+=o.vh*h}
 function carryFor(v,th,lift){const o={x:0,y:0,z:0,vx:v*Math.cos(th),vy:0,vh:v*Math.sin(th),ax:0,ay:0};for(let i=0;i<4000;i++){airStep(o,1/120,lift);if(o.z<0&&o.vh<0)break}return o.x}
 function solveV(carry,th,lift){let lo=3,hi=500;for(let k=0;k<20;k++){const m=(lo+hi)/2;if(carryFor(m,th,lift)<carry)lo=m;else hi=m}return(lo+hi)/2}
-const distMul=lp=>lp<=.5?.7+.6*lp:1+.4*(lp-.5);
-const lpNow=()=>sw?sw.lp:ptr.bal?clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1):.5;
+const distMul=lp=>1+.2*lp;
+const impactBand=lp=>clamp((CLROAM[club]??.8)*(.32+.6*lp),.12,.95),sweetFor=P=>clamp(.34*(1-.5*P*P)*CL[club].a*LIE[lie].a,.07,.45);
+const lpNow=()=>sw?sw.lp:ptr.bal?clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1):0;
 function flightPlan(carry,launchDeg,startOffDeg,side){const th=Math.max(4,launchDeg)*D2R,v=Math.sqrt(carry*G_/Math.sin(2*th)),T=2*v*Math.sin(th)/G_;return{th,v,T,A:aim+startOffDeg*D2R,side}}
 function previewDots(carry,shape){const c=CL[club],pl=flightPlan(carry,c.l,-shape*3,shape*12*c.cv),ux=Math.sin(pl.A),uy=Math.cos(pl.A),rx=Math.cos(pl.A),ry=-Math.sin(pl.A),ap=carry*Math.tan(pl.th)/4,b0=gh(ball.x,ball.y);
  const lat=.5*pl.side*pl.T*pl.T,ex=ball.x+ux*carry+rx*lat,ey=ball.y+uy*carry+ry*lat,e0=gh(ex,ey);
@@ -1085,7 +1086,7 @@ function previewDots(carry,shape){const c=CL[club],pl=flightPlan(carry,c.l,-shap
 /* ---------- swing ---------- */
 function startSwing(){
  st='swing';const f0=Math.floor(Math.random()*4)*Math.PI/4+Math.PI/8;
- sw={P:0,Ps:0,el:0,q:0,s:20*LC+CH/2,anchor:20*LC+CH/2,f0,cur:{x:0,y:0},sweet:.3,shape:0,eAcc:0,eNow:0,lost:false,auto:!ptr.bal&&ptr.sw.mouse,fx:0,fy:0,lp:.5};
+ sw={P:0,Ps:0,el:0,q:0,s:20*LC+CH/2,anchor:20*LC+CH/2,f0,cur:{x:0,y:0},sweet:.3,ph:Math.random(),wa:.3,shape:0,eAcc:0,eNow:0,lost:false,auto:!ptr.bal&&ptr.sw.mouse,fx:0,fy:0,lp:.5};
  snd('tick')}
 function updSwing(dt){
  const c=CL[club],L=LIE[lie],p=ptr.sw,putt=isPutt();
@@ -1094,19 +1095,14 @@ function updSwing(dt){
  /* longer club = wider roaming of the impact cursor (harder to centre) */
  const A=(.3+.7*sw.Ps)*(putt?1:(CLROAM[club]??.8));sw.sweet=clamp(.34*(1-.5*sw.P*sw.P)*c.a*L.a,.07,.45);if(!putt&&sw.q>1.1)sw.sweet*=.5;
  if(putt){sw.q=1;sw.s+=curSpeed(sw.Ps)*.85*dt;const pp=pathPos(sw.s,sw.f0);sw.cur={x:pp.x*A,y:pp.y*A};return}
- let lp=.5;if(ptr.bal)lp=clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1);else if(!sw.auto)sw.lost=true;
- sw.lp=lp;sw.q+=.606*(.4+1.4*lp)*dt;
- const q=sw.q,gq=x=>.6*x+.4*x*x;sw.s=sw.anchor-TH*curSpeed(sw.Ps)*(gq(1)-gq(q));
- const pp=pathPos(sw.s,sw.f0);let x=pp.x*A,y=pp.y*A;
- /* impact window (tempo 0.9-1.1): with the balance held the cursor sweeps through the sweet spot twice, at q=0.95 and q=1.05 */
- {const wv=_sm(.84,.9,q)*(1-_sm(1.1,1.16,q));if(wv>0){const o=Math.sin((q-.95)/.1*Math.PI)*sw.sweet*(CLSW[club]??1.6),dr=sw.f0+.6;let ox=Math.cos(dr)*o,oy=Math.sin(dr)*o;if(sw.lost){ox+=(Math.random()-.5)*.5*A;oy+=(Math.random()-.5)*.5*A}x=x*(1-wv)+ox*wv;y=y*(1-wv)+oy*wv}}
- if(q>1.1){const k=Math.min(1,(q-1.1)/.12)*A;sw.jt=(sw.jt||0)+dt;x+=(Math.sin(sw.jt*37)*.5+(Math.random()-.5))*1.05*k;y+=(Math.cos(sw.jt*43)*.5+(Math.random()-.5))*1.05*k}
- const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
- sw.cur={x,y};sw.eNow=0;sway={x:0,z:0};
- sw.land=previewDots(Math.max(8,carry100()*sw.P*distMul(sw.lp)),sw.shape);
- if(q>=1.35){ptr.sw=null;release(true)}}
+ /* left pad = swing speed (distance bonus, wider possible-impact band); right pad = swing size (power, the point sweeps heel<->toe faster). Release = impact. */
+ let lp=0;if(ptr.bal)lp=clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1);
+ sw.lp=lp;sw.q=clamp(sw.Ps*1.3,0,1);sw.wa=impactBand(lp);sw.ph+=dt*(.5+1.3*sw.Ps);
+ const tri=1-4*Math.abs((sw.ph%1)-.5);
+ sw.cur={x:sw.wa*tri,y:0};sw.eNow=0;sway={x:0,z:0};
+ sw.land=previewDots(Math.max(8,carry100()*sw.P*distMul(sw.lp)),sw.shape)}
 function release(forced){
- const P=sw.P,putt=isPutt(),cur=sw.cur,r=Math.hypot(cur.x,cur.y),s=sw.sweet,q=putt?1:sw.q;
+ const P=sw.P,putt=isPutt(),cur=sw.cur,r=Math.hypot(cur.x,cur.y),s=sw.sweet,q=1;
  let ex=0,ey=0;if(r>s){const k=(r-s)/(1-s)/r;ex=cur.x*k;ey=cur.y*k;ex=Math.sign(ex)*Math.abs(ex)**.75;ey=Math.sign(ey)*Math.abs(ey)**.85}
  const em=Math.hypot(ex,ey);
  let b=0,tm=1,tempo='ok';const notes=[];
@@ -1118,20 +1114,20 @@ function release(forced){
  const g=r<=s&&b<.35&&tempo==='ok'?'PERFECT':em<.3&&b<.6&&q>.82&&q<1.14?'GREAT':em<.65&&b<.95?'GOOD':'MISS';
  if(tempo==='under')notes.push('미완스윙');if(tempo==='over')notes.push(forced?'오버스윙 · 균형 무너짐':'오버스윙');
  const hd=CL[club].hd;
- if(ex>.2)notes.push(hd==='w'?'토우 (훅 회전)':hd==='p'?'토우 (밀림)':'토우');if(ex<-.2)notes.push(hd==='w'?'힐 (슬라이스 회전)':hd==='p'?'힐 (당김)':'힐');
+ if(ex>.2)notes.push(hd==='p'?'토우 (밀림)':'바깥쪽 타점 (페이드)');if(ex<-.2)notes.push(hd==='p'?'힐 (당김)':'안쪽 타점 (드로우)');
  if(ey<-.25)notes.push(hd==='i'?'상단 (뜬 공)':hd==='w'?'상단 (높은 탄도)':'상단');if(ey>.25)notes.push(hd==='p'?'하단 (짧게)':'하단 (얇게)');
  if(sw.shape<-.25)notes.push('드로우');if(sw.shape>.25)notes.push('페이드');
  if(sw.lost)notes.push('균형 잃음');else if(!putt&&tempo==='over'&&gExt>.4)notes.push('상체 일어남');else if(!putt&&b>.6)notes.push('중심 흔들림');
  whoosh(putt?.25:.35+.65*P);
  const side=tempo==='over'?(Math.random()<.5?-1:1)*(q-1.1)*22:0;
  shot={P,dm:putt?1:distMul(sw.lp),ex,ey,em,b,g,notes,tm,tempo,shape:sw.shape,ext:gExt,dirB:clamp(sway.x,-1,1)*5+side};stats[g]++;
- lastShot={cur:{...cur},sweet:s,P,putt,hd,shape:sw.shape,f0:sw.f0,q,lp:sw.lp,bal:ptr.bal?{...ptr.bal}:null};
+ lastShot={cur:{...cur},wa:sw.wa,sweet:s,P,putt,hd,shape:sw.shape,f0:sw.f0,q,lp:sw.lp,bal:ptr.bal?{...ptr.bal}:null};
  galTop=gal;ghgTop=ghg;st='impact';impT=0}
 function launch(){
  const c=CL[club],L=LIE[lie],{P,ex,ey,em,b,g,tm,dirB}=shot,putt=isPutt();
  strokes++;prev={...ball};
  const hd=c.hd,hx=ex,vy=-ey,sh=shot.shape||0;
- const start=putt?hx*3.5:(hd==='w'?hx*3:-hx*3)-sh*3+dirB+(Math.random()-.5)*em*7+(lie==='rough'?(Math.random()-.5)*5:0),curve=putt?0:((hd==='w'?-hx*24:-hx*14)+sh*12)*c.cv;
+ const start=putt?hx*3.5:-hx*2.5-sh*3+dirB+(Math.random()-.5)*em*7+(lie==='rough'?(Math.random()-.5)*5:0),curve=putt?0:((hd==='w'?hx*22:hx*16)+sh*12)*c.cv;
  const A=aim+start*D2R,ux=Math.sin(A),uy=Math.cos(A);
  const z0=gh(ball.x,ball.y);
  F={x:ball.x,y:ball.y,z:z0,h:0,vx:0,vy:0,vh:0,ax:0,ay:0,ph:'air',done:null,t:0,rollR:0};
@@ -1316,7 +1312,7 @@ function hosel(x,y,w,h,hd){cx.save();cx.lineCap='round';
   const gr=cx.createLinearGradient(hx-14,0,hx+6,0);gr.addColorStop(0,'#7d8692');gr.addColorStop(.5,'#f3f5f8');gr.addColorStop(1,'#8c95a0');seg(hx,hy,hx-24,hy-58,gr,13)}
  else{const hx=x-w*.45,hy=y-h;seg(hx,hy,hx,hy-14,'#b8bfc7',7);seg(hx,hy-14,hx-14,hy-14,'#b8bfc7',7);seg(hx-14,hy-14,hx-14,hy-34,'#b8bfc7',7);seg(hx-14,hy-34,hx-24,hy-120,'#9aa3ad',5)}
  cx.restore()}
-function drawFace(cur,sweet,P,f0,alpha,putt,hd,shape,lp=.5){
+function drawFace(cur,sweet,P,f0,alpha,putt,hd,shape,lp=0,wa=null,prev=false){
  const {x,y}=RC;cx.save();cx.globalAlpha=alpha;
  const w=FW/2,h=w*(hd==='w'?.55:hd==='i'?.48:.26);
  hosel(x,y,w,h,hd);
@@ -1341,13 +1337,16 @@ function drawFace(cur,sweet,P,f0,alpha,putt,hd,shape,lp=.5){
   cx.fillStyle=chrome(y-h,y+h,[[0,'#eef1f4'],[.5,'#b9c0c8'],[1,'#7f8790']]);cx.fillRect(x-w*1.2,y-h*1.3,w*2.4,h*2.6);
   cx.strokeStyle='rgba(0,0,0,.12)';cx.lineWidth=1;for(let k=-w*2;k<w*2;k+=5){cx.beginPath();cx.moveTo(x+k,y-h);cx.lineTo(x+k+h*2,y+h);cx.stroke();cx.beginPath();cx.moveTo(x+k,y+h);cx.lineTo(x+k+h*2,y-h);cx.stroke()}
   cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-w*.95,y-h+1);cx.lineTo(x+w*.95,y-h+1);cx.stroke()}
- cx.setLineDash([3,6]);cx.lineWidth=1.2;cx.strokeStyle=hd==='w'?'rgba(255,255,255,.35)':'rgba(20,40,70,.35)';cx.beginPath();cx.ellipse(x,y,w*.8,h*.8,0,0,TAU);cx.stroke();
- [f0,f0+Math.PI/2].forEach(a=>{cx.beginPath();cx.moveTo(x+Math.cos(a)*w*.8,y+Math.sin(a)*h*.8);cx.lineTo(x-Math.cos(a)*w*.8,y-Math.sin(a)*h*.8);cx.stroke()});cx.setLineDash([]);
+ if(wa!=null){cx.fillStyle='rgba(255,190,60,.24)';cx.fillRect(x-w*wa,y-h*.42,2*w*wa,h*.84);cx.setLineDash([4,5]);cx.lineWidth=1.6;cx.strokeStyle='rgba(255,200,80,.95)';cx.strokeRect(x-w*wa,y-h*.42,2*w*wa,h*.84);cx.setLineDash([]);
+  cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x-w*wa,y);cx.lineTo(x+w*wa,y);cx.stroke()}
+ else{cx.setLineDash([3,6]);cx.lineWidth=1.2;cx.strokeStyle=hd==='w'?'rgba(255,255,255,.35)':'rgba(20,40,70,.35)';cx.beginPath();cx.ellipse(x,y,w*.8,h*.8,0,0,TAU);cx.stroke();
+ [f0,f0+Math.PI/2].forEach(a=>{cx.beginPath();cx.moveTo(x+Math.cos(a)*w*.8,y+Math.sin(a)*h*.8);cx.lineTo(x-Math.cos(a)*w*.8,y-Math.sin(a)*h*.8);cx.stroke()});cx.setLineDash([])}
  const sg=cx.createRadialGradient(x,y,0,x,y,w*sweet);sg.addColorStop(0,'rgba(80,230,130,.55)');sg.addColorStop(1,'rgba(80,230,130,.18)');cx.fillStyle=sg;cx.beginPath();cx.ellipse(x,y,w*sweet,h*sweet,0,0,TAU);cx.fill();cx.strokeStyle='rgba(140,255,170,.9)';cx.lineWidth=1.5;cx.stroke();
  cx.restore();
  facePath(x,y,w,h,hd);cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.5;cx.stroke();
  cx.save();cx.shadowColor='rgba(255,40,40,.9)';cx.shadowBlur=10;circ(x+cur.x*w,y+cur.y*h,7,'#ff3b3b','#fff',2.5);cx.restore();
- txt('힐',x-w-8,y+h*.55,13,'#fff','right');txt('토우',x+w+8,y+h*.55,13,'#fff','left');
+ if(putt||wa==null){txt('힐',x-w-8,y+h*.55,13,'#fff','right');txt('토우',x+w+8,y+h*.55,13,'#fff','left')}else{txt('◀ 안쪽·드로우',x-w*.5,y+h*.66,12,'#8fe0ff');txt('바깥쪽·페이드 ▶',x+w*.5,y+h*.66,12,'#ffbe7a')}
+ if(prev){txt('타점 영역 '+Math.round(wa*100)+'%',x,y+h+20,17,'#ffd9a0');cx.restore();return}
  const d=putt?M(puttR()*P):M(carry100()*P*distMul(lp));
  const sl=putt?'':Math.abs(shape)<.12?' · 스트레이트':shape<0?` · 드로우 ${Math.round(-shape*100)}%`:` · 페이드 ${Math.round(shape*100)}%`;
  txt((putt?'퍼트 ':'정타 시 ')+d+'m'+sl,x,y+h+20,19,'#fff');
@@ -1356,16 +1355,10 @@ function drawFace(cur,sweet,P,f0,alpha,putt,hd,shape,lp=.5){
  cx.fillStyle='#fff';cx.fillRect(bx+bw*.8-1,by-3,2,14);
  txt(Math.round(P*100)+'%',bx+bw+8,by+4,17,P>.8?'#ffd23f':'#fff','left');cx.restore()}
 function drawBal(alpha,bp,q,lp){
- if(!bp)return;cx.save();cx.globalAlpha=alpha;const r=RB*.78,ox=bp.sx+r+24,oy=bp.sy+10,A=t=>Math.PI+Math.PI*t;
- circ(ox,oy,r,null,'rgba(20,48,90,.35)',15);
- arcS(ox,oy,r,A(0),A(.9),'rgba(255,255,255,.95)',9);arcS(ox,oy,r,A(.9),A(1.1),'#3ccf6e',12);arcS(ox,oy,r,A(1.1),A(1.35),'#ff5a4e',9);
- if(q>0)arcS(ox,oy,r,A(0),A(Math.min(q,1.35)),'rgba(255,210,63,.95)',4);
- const a=A(Math.min(q,1.35)),zc=q>1.1?'#ff5a4e':q>=.9?'#3ccf6e':'#ffd23f';
- circ(ox+Math.cos(a)*r,oy+Math.sin(a)*r,9,zc,'#fff',3);
- txt('시작',ox-r-6,oy+12,13,'#fff','right');txt('임팩트',ox+r+6,oy-4,13,'#3ccf6e','left');txt('오버',ox+r*.55,oy+r+12,13,'#ff8a80');
- const dmv=Math.round((distMul(lp)-1)*100);txt('거리',ox,oy-17,13,'#fff');txt((dmv>0?'+':'')+dmv+'%',ox,oy+1,18,dmv>0?'#ffd23f':dmv<0?'#8fd3ff':'#fff');txt('템포×'+(.4+1.4*lp).toFixed(1),ox,oy+19,13,'#fff');
+ if(!bp)return;cx.save();cx.globalAlpha=alpha;
  cx.save();cx.setLineDash([4,6]);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=3;cx.beginPath();cx.moveTo(bp.sx,bp.sy);cx.lineTo(bp.sx,bp.sy+pull);cx.stroke();cx.restore();
  txt('느리게',bp.sx-16,bp.sy+14,13,'#fff','right');txt('빠르게',bp.sx-16,bp.sy+pull,13,'#ffd23f','right');
+ const ox=bp.sx+20,oy=bp.sy+pull*.4;txt('스윙 속도 '+Math.round(lp*100)+'%',ox,oy-14,15,'#fff','left');txt('거리 +'+Math.round((distMul(lp)-1)*100)+'%',ox,oy+6,15,'#ffd23f','left');txt('타점 영역 '+Math.round(impactBand(lp)*100)+'%',ox,oy+25,13,'#ffbe7a','left');
  circ(bp.sx,bp.sy+pull*lp,12,'#fff','#14305a',2);cx.restore()}
 function distGauge(){
  const putt=isPutt(),lp=lpNow(),max=putt?puttR():carry100()*distMul(lp),cur=sw?(putt?puttR()*sw.P:carry100()*sw.P*distMul(sw.lp)):0,dp=dPin();
@@ -1431,8 +1424,9 @@ function draw2d(){
    cx.setLineDash([4,6]);cx.lineWidth=3;
    [[-1,'드로우','#8fe0ff'],[0,putt?'퍼트':'스트레이트','#ffffff'],[1,'페이드','#ffbe7a']].forEach(([k,l,c_])=>{if(putt&&k)return;const a=k*SHAPE_DEG*D2R,ex=s.sx+Math.sin(a)*pull,ey=s.sy+Math.cos(a)*pull;cx.strokeStyle=c_;cx.beginPath();cx.moveTo(s.sx,s.sy);cx.lineTo(ex,ey);cx.stroke();cx.save();cx.setLineDash([]);txt(l,clamp(ex,30,W-30),ey+14,13,c_);cx.restore()});
    cx.restore();circ(s.x,s.y,12,'#fff','#14305a',2)}}
- if(st==='swing'&&sw)drawFace(sw.cur,sw.sweet,sw.P,sw.f0,1,putt,CL[club].hd,sw.shape,sw.lp);
- else if(lastShot&&(st==='impact'||(st==='fly'&&flyT<1.1))){const a=st==='impact'?1:1-flyT/1.1;drawFace(lastShot.cur,lastShot.sweet,lastShot.P,lastShot.f0,a,lastShot.putt,lastShot.hd,lastShot.shape,lastShot.lp||.5);if(!lastShot.putt&&lastShot.bal)drawBal(a,lastShot.bal,lastShot.q,lastShot.lp||.5)}}
+ if(st==='swing'&&sw)drawFace(sw.cur,sw.sweet,sw.P,sw.f0,1,putt,CL[club].hd,sw.shape,sw.lp,putt?null:sw.wa);
+ else if(st==='aim'&&!putt){const lp=lpNow();drawFace({x:0,y:0},sweetFor(.8),0,0,.92,false,CL[club].hd,0,lp,impactBand(lp),true)}
+ else if(lastShot&&(st==='impact'||(st==='fly'&&flyT<1.1))){const a=st==='impact'?1:1-flyT/1.1;drawFace(lastShot.cur,lastShot.sweet,lastShot.P,lastShot.f0,a,lastShot.putt,lastShot.hd,lastShot.shape,lastShot.lp??0,lastShot.putt?null:lastShot.wa);if(!lastShot.putt&&lastShot.bal)drawBal(a,lastShot.bal,lastShot.q,lastShot.lp??0)}}
 
 /* ---------- full course map (pinch / drag / tap-to-aim) ---------- */
 const MP={open:false,x:0,y:0,s:4,fit:4,dirty:true,hm:false,pts:new Map(),g:null,msg:''},mapc=$('mapc'),mc=mapc.getContext('2d');

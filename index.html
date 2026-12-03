@@ -182,7 +182,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-182042';
+const BUILD='20261203-183108';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1075,7 +1075,7 @@ const KD=.0027,KL=.0009;
 function airStep(o,h,lift){const sp=Math.hypot(o.vx,o.vy,o.vh);o.vx+=(o.ax-KD*sp*o.vx)*h;o.vy+=(o.ay-KD*sp*o.vy)*h;o.vh+=(-G_-KD*sp*o.vh+lift*sp*sp)*h;o.x+=o.vx*h;o.y+=o.vy*h;o.z+=o.vh*h}
 function carryFor(v,th,lift){const o={x:0,y:0,z:0,vx:v*Math.cos(th),vy:0,vh:v*Math.sin(th),ax:0,ay:0};for(let i=0;i<4000;i++){airStep(o,1/120,lift);if(o.z<0&&o.vh<0)break}return o.x}
 function solveV(carry,th,lift){let lo=3,hi=500;for(let k=0;k<20;k++){const m=(lo+hi)/2;if(carryFor(m,th,lift)<carry)lo=m;else hi=m}return(lo+hi)/2}
-const distMul=lp=>1+.2*lp;
+const distMul=lp=>.8+.3*lp;
 const impactBand=lp=>clamp((CLROAM[club]??.8)*(.32+.6*lp),.12,.95),sweetFor=P=>clamp(.34*(1-.5*P*P)*CL[club].a*LIE[lie].a,.07,.45);
 const lpNow=()=>sw?sw.lp:ptr.bal?clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1):0;
 function flightPlan(carry,launchDeg,startOffDeg,side){const th=Math.max(4,launchDeg)*D2R,v=Math.sqrt(carry*G_/Math.sin(2*th)),T=2*v*Math.sin(th)/G_;return{th,v,T,A:aim+startOffDeg*D2R,side}}
@@ -1098,7 +1098,7 @@ function updSwing(dt){
  if(putt){sw.q=1;sw.s+=curSpeed(sw.Ps)*.85*dt;const pp=pathPos(sw.s,sw.f0);sw.cur={x:pp.x*A,y:pp.y*A};return}
  /* left pad = swing speed (distance bonus, wider possible-impact band); right pad = swing size (power, the point sweeps heel<->toe faster). Release = impact. */
  let lp=0;if(ptr.bal)lp=clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1);
- sw.lp=lp;sw.q=clamp(sw.Ps*1.3,0,1);sw.wa=impactBand(lp);sw.hold=(sw.hold||0)+dt;sw.acc=1+Math.min(2.5,Math.pow(Math.max(0,sw.hold-.7),1.3)*1.2);sw.ph+=dt*(.5+1.3*sw.Ps)*sw.acc;
+ sw.lp=lp;sw.q=clamp(sw.Ps*1.3,0,1);sw.wa=impactBand(lp);{const dP=Math.abs(sw.P-(sw.pP??sw.P))/Math.max(dt,1e-3);sw.pP=sw.P;if(sw.P>.05&&dP<.12)sw.hold=(sw.hold||0)+dt;else sw.hold=Math.max(0,(sw.hold||0)-dt*3)}sw.acc=1+Math.min(2.5,Math.pow(Math.max(0,sw.hold-.3),1.3)*1.5);sw.ph+=dt*(.5+1.3*sw.Ps)*sw.acc;
  const tri=1-4*Math.abs((sw.ph%1)-.5);
  sw.cur={x:sw.wa*tri,y:0};sw.eNow=0;sway={x:0,z:0};
  sw.land=previewDots(Math.max(8,carry100()*sw.P*distMul(sw.lp)),sw.shape)}
@@ -1362,7 +1362,7 @@ function drawBal(alpha,bp,q,lp){
  if(!bp)return;cx.save();cx.globalAlpha=alpha;
  cx.save();cx.setLineDash([4,6]);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=3;cx.beginPath();cx.moveTo(bp.sx,bp.sy);cx.lineTo(bp.sx,bp.sy+pull);cx.stroke();cx.restore();
  txt('느리게',bp.sx-16,bp.sy+14,13,'#fff','right');txt('빠르게',bp.sx-16,bp.sy+pull,13,'#ffd23f','right');
- const ox=bp.sx+20,oy=bp.sy+pull*.4;txt('스윙 속도 '+Math.round(lp*100)+'%',ox,oy-14,15,'#fff','left');txt('거리 +'+Math.round((distMul(lp)-1)*100)+'%',ox,oy+6,15,'#ffd23f','left');txt('타점 영역 '+Math.round(impactBand(lp)*100)+'%',ox,oy+25,13,'#ffbe7a','left');
+ const ox=bp.sx+20,oy=bp.sy+pull*.4;txt('스윙 속도 '+Math.round(lp*100)+'%',ox,oy-14,15,'#fff','left');{const dv=Math.round((distMul(lp)-1)*100);txt('거리 '+(dv>0?'+':'')+dv+'%',ox,oy+6,15,dv>0?'#ffd23f':dv<0?'#8fd3ff':'#fff','left')};txt('타점 영역 '+Math.round(impactBand(lp)*100)+'%',ox,oy+25,13,'#ffbe7a','left');
  circ(bp.sx,bp.sy+pull*lp,12,'#fff','#14305a',2);cx.restore()}
 function distGauge(){
  const putt=isPutt(),lp=lpNow(),max=putt?puttR():carry100()*distMul(lp),cur=sw?(putt?puttR()*sw.P:carry100()*sw.P*distMul(sw.lp)):0,dp=dPin(),gm=putt?Math.max(dp*2,1):carry100()*distMul(1);

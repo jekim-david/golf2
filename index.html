@@ -183,7 +183,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-214022';
+const BUILD='20261203-215414';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -927,6 +927,7 @@ function mhAttach(g){const M=MH[g.f];if(!M||g.mh)return;
  M.rw=new Map();Object.values(B).forEach(b=>M.rw.set(b,mhRQ(g,b)));
  M.pel0=mhRL(g,B.pelvis);M.ank0=mhRL(g,B.foot_l).y;
  const len=(a,b)=>mhRL(g,a).distanceTo(mhRL(g,b));
+ ['l','r'].forEach(s=>{[B['lowerarm_'+s],B['hand_'+s]].forEach(b=>{if(b&&!b.userData.lng){b.position.multiplyScalar(1.08);b.userData.lng=1}})});M.wrap.updateMatrixWorld(true);
  M.la=[len(B.upperarm_l,B.lowerarm_l),len(B.lowerarm_l,B.hand_l)];M.ll=[len(B.thigh_l,B.calf_l),len(B.calf_l,B.foot_l)];
  /* curl the fingers round the grip */
  M.fing=[];['index','middle','ring','pinky'].forEach(n=>['l','r'].forEach(s=>[1,2,3].forEach(i=>{const b=B[n+'_0'+i+'_'+s];if(b)M.fing.push([b,i===1?.95:i===2?1.2:.95])})));
@@ -960,17 +961,26 @@ function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
  /* arms: wrists sit up the grip from the hand centres */
  /* real grip: each hand's finger-curl axis (bone X) runs along the shaft, fingers wrap round it;
     lead palm faces away from the target, trail palm faces it; the wrist sits just above the grip */
- const fn=_w2.copy(_cz).addScaledVector(cd,-_cz.dot(cd)).normalize(),cb=.7,sb=Math.sqrt(1-cb*cb),reach=(M.la[0]+M.la[1])*.985;
+ const fn=_cz.clone().addScaledVector(cd,-_cz.dot(cd)).normalize(),cb=.7,sb=Math.sqrt(1-cb*cb),reach=(M.la[0]+M.la[1])*.985;
  const frame_=sd=>{const Z=fn.clone().multiplyScalar(sd),X0=cd.clone().multiplyScalar(sd),Y=new THREE.Vector3().crossVectors(Z,X0).multiplyScalar(sb).addScaledVector(cd,cb).normalize(),X=new THREE.Vector3().crossVectors(Y,Z);return{X,Y,Z}};
+ {[['l',hand,-1],['r',hand2,1]].forEach(([sn,T,sd])=>{const cl=B['clavicle_'+sn],u=B['upperarm_'+sn];if(!cl)return;const f=frame_(sd),W=T.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,u),d=W.distanceTo(S);if(d<=reach*.97)return;
+  const Pc=mhRL(g,cl),c0=S.clone().sub(Pc).normalize(),k=Math.min(1,(d-reach*.97)/.08),c1=c0.clone().addScaledVector(W.clone().sub(S).normalize(),.9*k).normalize(),ang=c0.angleTo(c1),lim=.5;
+  if(ang>lim)c1.copy(c0).lerp(c1,lim/ang).normalize();mhSetQ(g,cl,new THREE.Quaternion().setFromUnitVectors(c0,c1).multiply(Q(cl)))})}
  /* if the model's lead arm cannot reach the rig's grip (top of backswing / finish), slide the club (and trail hand) to the hand */
  {const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),d=W.distanceTo(S);
+  if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
+ /* trail hand: slide up the grip (towards the lead hand) to the nearest point its arm can reach */
+ {const f=frame_(1),S=mhRL(g,B.upperarm_r),B0=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),v=B0.sub(S),s0=-v.dot(cd),c2=v.lengthSq()-s0*s0,r2=reach*reach,s1=hand2.clone().sub(hand).dot(cd);
+  let sv=s1;if(c2>=r2)sv=Math.max(.045,Math.min(s1,s0));else{const hw=Math.sqrt(r2-c2),lo=s0-hw,hi=s0+hw;if(s1<lo||s1>hi)sv=Math.max(.045,Math.min(s1,s1>hi?hi:lo))}
+  if(Math.abs(sv-s1)>1e-4)hand2=hand.clone().addScaledVector(cd,sv)}
+ {const f=frame_(1),S=mhRL(g,B.upperarm_r),W=hand2.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),d=W.distanceTo(S);
   if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
  [[B.upperarm_l,B.lowerarm_l,B.hand_l,hand,PL,-1],[B.upperarm_r,B.lowerarm_r,B.hand_r,hand2,PR,1]].forEach(([u,l,h,T,pole,sd])=>{
   const {X,Y,Z}=frame_(sd);
   const qH=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));
   const W=T.clone().addScaledVector(Y,-MHK.gy).addScaledVector(Z,-MHK.gz),S=mhRL(g,u),E=ik(S,W,M.la[0],M.la[1],pole);
   mhAim(g,u,l,E);
-  const r0=R(l).clone().invert().multiply(R(h)),qF=qH.clone().multiply(r0.invert()),fy=new THREE.Vector3(0,1,0).applyQuaternion(qF),d=W.clone().sub(E).normalize();
+  const r0=R(l).clone().invert().multiply(R(h)),qF=qH.clone().multiply(r0.invert()),fy=new THREE.Vector3(0,1,0).applyQuaternion(qF),d=W.clone().sub(mhRL(g,l)).normalize();
   qF.premultiply(new THREE.Quaternion().setFromUnitVectors(fy,d));mhSetQ(g,l,qF);mhSetQ(g,h,qH)});
  M.fing.forEach(([b,a])=>{b.quaternion.multiply(_q1.setFromAxisAngle(MHK.fax||(MHK.fax=new THREE.Vector3(1,0,0)),a))});
  /* legs */

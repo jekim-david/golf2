@@ -181,7 +181,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-121114';
+const BUILD='20261203-142944';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -623,7 +623,7 @@ function headGeo(f){const g=new THREE.SphereGeometry(1,72,54),p=g.attributes.pos
   p.setXYZ(i,X*.1,Y*.122,Z*.086);
   const lip=fr*_G(y+.6,.085)*_G(z,.21),chk=fr*_G(y+.18,.16)*_G(az-.5,.16);
   const ao=fr*(.1*_G(y-.1,.14)*_G(az-.36,.18)+.08*_G(y+.42,.06)*_G(z,.2)+.06*_G(y+.72,.06)*_G(z,.35))+.12*_sm(-.6,-1,y);
-  cl[i*3]=1-lip*.02-ao;cl[i*3+1]=1-lip*(f?.38:.15)-chk*(f?.11:.035)-ao*1.1;cl[i*3+2]=1-lip*(f?.3:.12)-chk*(f?.09:.035)-ao*1.15}
+  const stb=f||x<-.15?0:_sm(-.3,-.48,y)*(1-Math.min(1,lip*1.6));cl[i*3]=(1-lip*.02-ao)*(1-.13*stb);cl[i*3+1]=(1-lip*(f?.38:.15)-chk*(f?.11:.035)-ao*1.1)*(1-.12*stb);cl[i*3+2]=(1-lip*(f?.3:.12)-chk*(f?.09:.035)-ao*1.15)*(1-.07*stb)}
  g.setAttribute('color',new THREE.BufferAttribute(cl,3));g.computeVertexNormals();return g}
 const _hairT={};
 function hairTex(hx,rot){const key=hx+rot;if(_hairT[key])return _hairT[key];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=hx;x.fillRect(0,0,256,256);
@@ -633,15 +633,93 @@ function tTube(pts,r0,r1){const cv=new THREE.CatmullRomCurve3(pts.map(q=>new THR
  for(let i=0;i<=S_;i++){const t=i/S_;cv.getPointAt(t,c);const r=(r0+(r1-r0)*t)*(t<.15?.55+.45*t/.15:1);for(let j=0;j<=R_;j++){const k=i*(R_+1)+j;q.set(p.getX(k),p.getY(k),p.getZ(k)).sub(c).multiplyScalar(r).add(c);p.setXYZ(k,q.x,q.y,q.z)}}
  g.computeVertexNormals();return g}
 const limbG=pr=>new THREE.LatheGeometry(pr.map(([t,r])=>new THREE.Vector2(r,t-.5)),22);
+/* smooth limbs: one tube swept through shoulder→elbow→wrist (hip→knee→ankle) with a rounded joint, refreshed in place each frame */
+function limbMesh(S_,R_,mat){const n=(S_+1)*(R_+1),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+ const ix=[];for(let i=0;i<S_;i++)for(let j=0;j<R_;j++){const a=i*(R_+1)+j,b=a+R_+1;ix.push(a,a+1,b,a+1,b+1,b)}g.setIndex(ix);
+ const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.userData.S=S_;m.userData.R=R_;return m}
+const pwl=tb=>u=>{if(u<=tb[0][0])return tb[0][1];for(let i=1;i<tb.length;i++)if(u<=tb[i][0]){const a=tb[i-1],b=tb[i],t=(u-a[0])/(b[0]-a[0]),s=t*t*(3-2*t);return a[1]+(b[1]-a[1])*s}return tb[tb.length-1][1]};
+const _la=new THREE.Vector3(),_lc=new THREE.Vector3(),_ln=new THREE.Vector3(),_lw=new THREE.Vector3(),_lt=new THREE.Vector3(),_lp=new THREE.Vector3(),_l1=new THREE.Vector3(),_l2=new THREE.Vector3();
+function limbUpd(m,A,B,C,pole,prof,u0,u1,dr){const S_=m.userData.S,R_=m.userData.R,pa=m.geometry.attributes.position,ar=pa.array;dr=dr||0;
+ _l1.subVectors(B,A);const L1=_l1.length()||1e-4;_l1.divideScalar(L1);_l2.subVectors(C,B);const L2=_l2.length()||1e-4;_l2.divideScalar(L2);
+ _lw.crossVectors(_l1,_l2);if(_lw.lengthSq()<1e-5)_lw.crossVectors(_l1,pole);_lw.normalize();
+ const d=Math.min(.06,L1*.32,L2*.32);
+ for(let i=0;i<=S_;i++){const u=u0+(u1-u0)*i/S_,s=u<=1?u*L1:L1+(u-1)*L2;
+  if(s<L1-d){_lp.copy(A).addScaledVector(_l1,s);_lt.copy(_l1)}
+  else if(s>L1+d){_lp.copy(B).addScaledVector(_l2,s-L1);_lt.copy(_l2)}
+  else{const k=(s-L1+d)/(2*d),k1=1-k;_la.copy(B).addScaledVector(_l1,-d);_lc.copy(B).addScaledVector(_l2,d);
+   _lp.copy(_la).multiplyScalar(k1*k1).addScaledVector(B,2*k1*k).addScaledVector(_lc,k*k);_lt.copy(_l1).multiplyScalar(k1).addScaledVector(_l2,k).normalize()}
+  _ln.crossVectors(_lw,_lt).normalize();const r=prof(u)+dr;
+  for(let j=0;j<=R_;j++){const th=j/R_*TAU,cs=Math.cos(th)*r,sn=Math.sin(th)*r,o=(i*(R_+1)+j)*3;
+   ar[o]=_lp.x+cs*_ln.x+sn*_lw.x;ar[o+1]=_lp.y+cs*_ln.y+sn*_lw.y;ar[o+2]=_lp.z+cs*_ln.z+sn*_lw.z}}
+ pa.needsUpdate=true;m.geometry.computeVertexNormals()}
+
+/* per-club set-up: length, how much the upper body bends, stance width; the shaft angle and the distance to the ball are solved so the head sits on the ground */
+const CLUBL=[1.08,1.03,.93,.905,.88,.87,.86,.84],CLDT=[-.15,-.11,-.04,0,.03,.05,.07,0],CLST=[.25,.24,.22,.21,.2,.19,.18,.17];
+const PIV=new THREE.Vector3(-.03,.975,0),ZAX=new THREE.Vector3(0,0,1),NZ=new THREE.Vector3(0,0,-1),_m4=new THREE.Matrix4();
+const AD=CLUBL.map((L,i)=>{const dT=CLDT[i],q=new THREE.Quaternion().setFromAxisAngle(ZAX,-dT),h=C0.clone().add(H0).sub(PIV).applyQuaternion(q).add(PIV);
+ const m=(.005-h.y)/(L-.04),R=Math.hypot(CD0.x,CD0.y),gm=Math.asin(Math.max(-1,Math.min(1,m/R)))-Math.atan2(CD0.y,CD0.x);
+ const cd=CD0.clone().applyAxisAngle(ZAX,gm),e=h.clone().addScaledVector(cd,L-.04);
+ return{L,dT,q,cd0:CD0.clone().applyAxisAngle(ZAX,gm+dT),D:e.x+.045,lie:Math.atan2(-cd.y,Math.hypot(cd.x,cd.z)),st:CLST[i]}});
+
+function shoeParts(accent,lace){
+ const X0=-.095,LEN=.285,W=s=>.5*(.07+.034*_G(s-.7,.26)),E=(s,p)=>Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*s-1),p)));
+ const sh=new THREE.Shape(),N=36;for(let i=0;i<=N;i++){const s=i/N;sh[i?'lineTo':'moveTo'](X0+LEN*s,W(s)*E(s,4))}for(let i=N-1;i>0;i--){const s=i/N;sh.lineTo(X0+LEN*s,-W(s)*E(s,4))}
+ const sole=new THREE.ExtrudeGeometry(sh,{depth:.016,bevelEnabled:true,bevelThickness:.005,bevelSize:.004,bevelSegments:2,curveSegments:4});sole.rotateX(Math.PI/2);sole.translate(0,-.073,0);
+ const out=new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false});out.rotateX(Math.PI/2);out.translate(0,-.094,0);
+ const up=new THREE.SphereGeometry(1,40,24),p=up.attributes.position,cl=new Float32Array(p.count*3),ac=new THREE.Color(accent).convertSRGBToLinear(),Hf=s=>(.026+.04*Math.pow(1-s,.9))*(s<.5?E(s,8):E(s,3.2));
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=(x+1)/2,rr=Math.sqrt(Math.max(1e-4,1-x*x)),yy=y/rr,zz=z/rr;
+  p.setXYZ(i,X0+.004+(LEN-.008)*s,-.07+(yy>0?yy*Hf(s):yy*.004),zz*W(s)*E(s,4)*.97);
+  let c=[.93,.93,.95];const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const heel=sm(.2,.14,s)*sm(-.35,-.15,yy),str=sm(.3,.38,s)*sm(.78,.7,s)*sm(.45,.6,Math.abs(zz))*sm(.07,.035,Math.abs(yy-(-.05+(s-.3)*.9))),wA=Math.max(heel,str),toe=sm(.84,.9,s)*.12,mid=sm(-.4,-.6,yy)*.15;
+  c=c.map((v,k)=>v*(1-toe-mid));c=[c[0]+([ac.r,ac.g,ac.b][0]-c[0])*wA,c[1]+(ac.g-c[1])*wA,c[2]+(ac.b-c[2])*wA];
+  cl[i*3]=c[0];cl[i*3+1]=c[1];cl[i*3+2]=c[2]}
+ up.setAttribute('color',new THREE.BufferAttribute(cl,3));up.computeVertexNormals();
+ const laces=[];for(let k=0;k<4;k++){const s=.44+k*.075;laces.push([X0+LEN*s,-.07+Hf(s)-.002])}
+ return{sole,out,up,laces}}
+
+function woodGeo(rx,ry,rz,loft){const g=new THREE.SphereGeometry(1,40,24),p=g.attributes.position,tl=Math.tan(loft);
+ for(let i=0;i<p.count;i++){let x=p.getX(i)*rx+rx*.92,y=p.getY(i)*ry+ry-.006,z=p.getZ(i)*rz+rz*.85;if(z<y*tl)z=y*tl;if(y<-.004)y=-.004;p.setXYZ(i,x,y,z)}
+ g.computeVertexNormals();return g}
+function ironShape(len,ht){const s=new THREE.Shape();s.moveTo(0,.004);s.lineTo(len*.25,0);s.lineTo(len*.82,0);s.quadraticCurveTo(len+.006,0,len*.985,ht*.72);s.quadraticCurveTo(len*.94,ht*1.04,len*.74,ht);s.lineTo(.01,ht*.6);s.quadraticCurveTo(-.004,ht*.5,0,.004);return s}
+function makeHeads(club){const H=[],metal=std('#d4d9df',.3,.7),dark=std('#26292e',.3,.6),crown=std('#121316',.22,.35),face=std('#9aa2ab',.3,.9),gro=std('#3b3f45',.5,.6),wl=std('#f4f4f4',.5);
+ const lieQ=lie=>{const s=Math.sin(lie),c=Math.cos(lie);_m4.makeBasis(new THREE.Vector3(s,c,0),new THREE.Vector3(c,-s,0),new THREE.Vector3(0,0,-1));return new THREE.Quaternion().setFromRotationMatrix(_m4)};
+ const mk=(i,build)=>{const hg=new THREE.Group();hg.position.set(0,AD[i].L,0);hg.quaternion.copy(lieQ(AD[i].lie));build(hg);hg.visible=false;club.add(hg);H[i]=hg};
+ const wood=(i,rx,ry,rz,loft)=>mk(i,hg=>{const m=new THREE.Mesh(woodGeo(rx,ry,rz,loft),crown);hg.add(m);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(rx*1.5,ry*1.15,.002),face);f.position.set(rx*.95,ry*.72,ry*.72*Math.tan(loft)-.0012);f.rotation.x=loft;hg.add(f);
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(rx*1.4,.004,rz*1.2),metal);sl.position.set(rx*.95,-.003,rz*.75);hg.add(sl)});
+ wood(0,.059,.031,.054,.17);wood(1,.048,.022,.043,.27);
+ [[2,.074,.043,.013,.45],[3,.074,.046,.014,.58],[4,.074,.05,.015,.73],[5,.075,.052,.016,.82],[6,.076,.056,.02,.98]].forEach(([i,len,ht,dp,lf])=>mk(i,hg=>{
+  const lg=new THREE.Group();lg.position.y=-.004;lg.rotation.x=lf;hg.add(lg);
+  const g=new THREE.ExtrudeGeometry(ironShape(len,ht),{depth:dp,bevelEnabled:true,bevelThickness:.002,bevelSize:.0018,bevelSegments:1,curveSegments:6});g.translate(0,0,.002);lg.add(new THREE.Mesh(g,metal));
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(len*.72,ht*.3,.008),metal);bar.position.set(len*.47,ht*.16,dp+.006);lg.add(bar);
+  for(let k=0;k<6;k++){const gv=new THREE.Mesh(new THREE.BoxGeometry(len*.58,.0011,.001),gro);gv.position.set(len*.48,.007+k*ht*.11,-.0004);lg.add(gv)}}));
+ mk(7,hg=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.1,0);s.quadraticCurveTo(.108,-.062,.05,-.066);s.quadraticCurveTo(-.008,-.062,0,0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.022,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:1,curveSegments:8});g.rotateX(-Math.PI/2);g.translate(-.004,-.004,.002);hg.add(new THREE.Mesh(g,dark));
+  const fc=new THREE.Mesh(new THREE.BoxGeometry(.096,.02,.002),metal);fc.position.set(.046,.007,.0005);hg.add(fc);
+  const ln=new THREE.Mesh(new THREE.BoxGeometry(.003,.001,.045),wl);ln.position.set(.046,.0202,.03);hg.add(ln)});
+ return H}
+
+function shadesGeo(tint){const NU=40,NV=8,pos=[],col=[],ix=[],t0=new THREE.Color(tint[0]).convertSRGBToLinear(),t1=new THREE.Color(tint[1]).convertSRGBToLinear();
+ for(let i=0;i<=NU;i++){const th=-1.2+2.4*i/NU,top=.021-.005*th*th,bot=-.019+.013*_G(th,.16)+.006*th*th;
+  for(let j=0;j<=NV;j++){const v=j/NV,y=bot+(top-bot)*v,ax=.114-.005*(1-v);pos.push(ax*Math.cos(th),y,.099*Math.sin(th));const c=t1.clone().lerp(t0,v);col.push(c.r,c.g,c.b)}}
+ for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;ix.push(a,a+1,b,a+1,b+1,b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();return g}
+function billGeo(a,b,len,sl){const NU=26,NV=5,pos=[],ix=[];
+ for(let i=0;i<=NU;i++){const ph=-1.3+2.6*i/NU,c=Math.cos(ph),s=Math.sin(ph),e=len*Math.pow(Math.max(0,Math.cos(ph*1.1)),.6);
+  for(let j=0;j<=NV;j++){const v=j/NV,ex=e*v;pos.push(a*c+c*ex,-ex*sl-.014*v*v*(ph/1.3)*(ph/1.3),b*s+s*ex*.8)}}
+ for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a_=i*(NV+1)+j,b_=a_+NV+1;ix.push(a_,b_,a_+1,a_+1,b_,b_+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();return g}
+
 function makeGolfer(f){
- const pal=f?{skin:'#f1c9ab',hair:'#e9cf8c',shirt:'#c7d2dc',low:'#16161a',leg:'#f1c9ab',acc:'#ffffff',shoe:'#e9e9ee'}:{skin:'#e6b693',hair:'#e4e4e6',shirt:'#3c3fc8',low:'#c4d6e2',leg:'#c4d6e2',acc:'#1c1c1c',shoe:'#6b3fc4'};
- const skin=std(pal.skin,.62),shirt=std(pal.shirt,.85),low=std(pal.low,.8),leg=std(pal.leg,f?.62:.8),hair=std(pal.hair,.85),acc=std(pal.acc,.6),wht=std('#f4f4f4',.55),blk=std('#151515',.5),lens=std('#0d1014',.12,.6,{side:THREE.DoubleSide}),metal=std('#cfd5dc',.22,1),carbon=std('#16181c',.28,.35);
+ const pal=f?{skin:'#f1c9ab',hair:'#e9cf8c',shirt:'#c7d2dc',low:'#16161a',leg:'#f1c9ab',acc:'#ffffff',shoe:'#8fa6c4',hat:'#f4f4f4'}:{skin:'#e6b693',hair:'#e4e4e6',shirt:'#3c3fc8',low:'#c4d6e2',leg:'#c4d6e2',acc:'#1c1c1c',shoe:'#6b3fc4',hat:'#20264f'};
+ const skin=std(pal.skin,.6),shirt=std(pal.shirt,.85),low=std(pal.low,.8),leg=std(pal.leg,f?.6:.8),hair=std(pal.hair,.85),acc=std(pal.acc,.6),wht=std('#f4f4f4',.55),blk=std('#151515',.5),metal=std('#cfd5dc',.22,1);
+ const hatM=std(pal.hat,.8,0,{side:THREE.DoubleSide}),shoeM=std('#ffffff',.5,0,{vertexColors:true}),soleM=std('#ececec',.7),outM=std('#3a3b40',.85);
  const g={f,root:new THREE.Group()};g.root.scale.setScalar(f?1.01:1.094);
  g.mats=[skin,shirt,low,leg,hair,acc,wht];g.mats.forEach(m=>{m.userData.base=m.color.clone()});
  const add=(p,geo,mat,pos,sc,rot)=>{const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(sc)m.scale.set(...sc);if(rot)m.rotation.set(...rot);p.add(m);return m};
- const sph=new THREE.SphereGeometry(1,24,16),cyl=(t,b,o)=>new THREE.CylinderGeometry(t,b,1,16,1,!!o);
+ const sph=new THREE.SphereGeometry(1,24,16);
  g.pel=new THREE.Group();g.root.add(g.pel);
- add(g.pel,sph,low,[0,0,0],f?[.145,.125,.19]:[.14,.12,.185]);[-1,1].forEach(s_=>add(g.pel,sph,low,[-.055,-.05,.068*s_],f?[.085,.092,.08]:[.075,.082,.075]));
+ add(g.pel,sph,low,[0,0,0],f?[.145,.125,.19]:[.14,.12,.185]);[-1,1].forEach(s_=>add(g.pel,sph,low,[-.048,-.05,.066*s_],f?[.08,.088,.078]:[.068,.076,.07]));
  if(f)add(g.pel,new THREE.TorusGeometry(.163,.012,8,32),wht,[0,.05,0],[.86,1,1.08],[Math.PI/2,0,0]);
  else{add(g.pel,new THREE.TorusGeometry(.163,.016,8,32),wht,[0,.06,0],[.86,1,1.12],[Math.PI/2,0,0]);add(g.pel,new THREE.BoxGeometry(.012,.03,.045),metal,[.142,.06,0])}
  g.hipL=new THREE.Object3D();g.hipL.position.set(0,-.05,-.092);g.pel.add(g.hipL);g.hipR=new THREE.Object3D();g.hipR.position.set(0,-.05,.092);g.pel.add(g.hipR);
@@ -651,62 +729,81 @@ function makeGolfer(f){
   for(let i=0;i<tp.count;i++){const x=tp.getX(i),y=tp.getY(i),z=tp.getZ(i);if(x<=0)continue;const fr=x/Math.hypot(x,z||1e-6);
    const b=f?.03*_G(y-.33,.055)*_G(Math.abs(z)-.058,.05):.018*_G(y-.37,.07)*_G(Math.abs(z)-.07,.07);tp.setX(i,x+b*fr/.74)}
   tg.computeVertexNormals();add(g.chest,tg,shirt,[0,0,0],[.74,1,1])}
-
  add(g.chest,new THREE.TorusGeometry(.062,.016,8,20),shirt,[0,.535,0],[1.05,1,1],[Math.PI/2,0,0]);
  add(g.chest,new THREE.BoxGeometry(.006,.09,.018),f?std('#aeb9c4',.8):std('#2b2e9a',.85),[.118,.47,0]);
  g.shL=new THREE.Object3D();g.shL.position.set(0,.45,-sw);g.chest.add(g.shL);g.shR=new THREE.Object3D();g.shR.position.set(0,.45,sw);g.chest.add(g.shR);
- {const ss=f?[.058,.058,.06]:[.075,.072,.078];add(g.chest,sph,shirt,[0,.45,-sw],ss);add(g.chest,sph,shirt,[0,.45,sw],ss)}
- add(g.chest,f?cyl(.04,.047):cyl(.05,.058),skin,[.015,.585,0],[1,.13,1]);
+ {const ss=f?[.054,.054,.056]:[.064,.062,.068];add(g.chest,sph,shirt,[0,.45,-sw],ss);add(g.chest,sph,shirt,[0,.45,sw],ss)}
+ /* neck flares into the shoulders instead of a plain cylinder */
+ add(g.chest,new THREE.LatheGeometry((f?[[.064,-.075],[.05,-.045],[.042,-.012],[.039,.03],[.038,.075]]:[[.08,-.075],[.064,-.045],[.054,-.01],[.05,.03],[.049,.075]]).map(p=>new THREE.Vector2(p[0],p[1])),24),skin,[.015,.585,0]);
  g.head=new THREE.Group();g.head.position.set(.025,.69,0);g.chest.add(g.head);
  const hd=g.head;
- const skH=std(pal.skin,.52,0,{vertexColors:true});skH.userData.base=skH.color.clone();g.mats.push(skH);
+ const skH=std(pal.skin,.5,0,{vertexColors:true});skH.userData.base=skH.color.clone();g.mats.push(skH);
  add(hd,headGeo(f),skH);
  const eyeW=std('#f3f1ee',.25),iris=std(f?'#4f6f8f':'#5a4636',.3),brow=std(f?'#a88552':'#8b8b90',.85),lidU=new THREE.SphereGeometry(1,18,8,0,TAU,0,Math.PI*.42),lidD=new THREE.SphereGeometry(1,18,6,0,TAU,0,Math.PI*.22);
- [-1,1].forEach(s_=>{add(hd,sph,skin,[-.006,-.012,.083*s_],[.013,.027,.011],[0,0,-.15]);
+ [-1,1].forEach(s_=>{
+  add(hd,sph,skin,[-.008,-.01,.083*s_],[.014,.026,.008],[0,0,-.15]);
+  add(hd,new THREE.TorusGeometry(.0115,.0029,6,16,Math.PI*1.45),skin,[-.009,-.008,.0875*s_],[1,1.25,1],[0,0,Math.PI*.28]);
   const ey=new THREE.Group();ey.position.set(.0715,.013,.031*s_);hd.add(ey);
   add(ey,sph,eyeW,[0,0,0],[.0145,.0145,.0145]);add(ey,sph,iris,[.0127,0,0],[.003,.0072,.0072]);add(ey,sph,blk,[.0141,0,0],[.0012,.0033,.0033]);
   add(ey,lidU,skin,[0,.0004,0],[.0158,.0158,.0158],[0,0,-.42]);add(ey,lidD,skin,[0,-.0004,0],[.0154,.0154,.0154],[0,0,Math.PI+.3]);
-  if(f)add(ey,new THREE.BoxGeometry(.004,.0022,.027),blk,[.0115,.0108,0],null,[0,0,-.6]);
-  add(hd,new THREE.BoxGeometry(.014,f?.004:.006,.03),brow,[.089,.034,.036*s_],null,[s_*.16,0,-.22])});
+  add(hd,new THREE.BoxGeometry(.014,f?.004:.006,.03),brow,[.089,.036,.036*s_],null,[s_*.16,0,-.22])});
+ /* wrap-around sport sunglasses */
+ {const sg=new THREE.Group();sg.position.set(0,.014,0);hd.add(sg);
+  sg.add(new THREE.Mesh(shadesGeo(f?['#2a1712','#7a4a36']:['#07090e','#1d4a78']),std('#ffffff',.06,.7,{vertexColors:true,side:THREE.DoubleSide})));
+  const fm=std(f?'#e9e2dc':'#16181c',.35,.25),tp=[];for(let k=0;k<=8;k++){const th=-1.2+2.4*k/8;tp.push([.115*Math.cos(th),.022-.005*th*th,.1*Math.sin(th)])}
+  add(sg,tTube(tp,.0032,.0032),fm);
+  [-1,1].forEach(s_=>add(sg,tTube([[.115*Math.cos(1.18),.014,.1*Math.sin(1.18)*s_],[.02,.013,.095*s_],[-.03,.006,.091*s_],[-.058,-.01,.084*s_]],.0034,.0026),fm))}
  const hM=std('#ffffff',.62,0,{map:hairTex(pal.hair,0)}),hT=std('#ffffff',.62,0,{map:hairTex(pal.hair,1)});[hM,hT].forEach(m=>{m.userData.base=m.color.clone();g.mats.push(m)});
  if(f){add(hd,new THREE.SphereGeometry(1,48,32,0,TAU,0,Math.PI*.52),hM,[-.006,.012,0],[.107,.127,.094],[0,0,.4]);add(hd,sph,hM,[-.045,-.03,0],[.072,.085,.086]);
   [-.06,-.036,-.012,.012,.036,.06].forEach(z0=>add(hd,tTube([[.086,.066,z0],[.062,.114,z0*1.05],[0,.132,z0],[-.06,.11,z0*.55],[-.08,.095,z0*.15]],.012,.009),hT));
-  [-1,1].forEach(s_=>add(hd,tTube([[.08,.085,.015*s_],[.094,.055,.052*s_],[.078,.005,.079*s_],[.04,-.04,.087*s_]],.008,.003),hT));
   add(hd,new THREE.TorusGeometry(.024,.008,6,16),blk,[-.078,.095,0],null,[Math.PI/2,0,.7]);
   g.pony=new THREE.Group();g.pony.position.set(-.08,.095,0);hd.add(g.pony);
-  add(g.pony,tTube([[0,0,0],[-.05,.025,0],[-.1,-.03,0],[-.11,-.17,0],[-.095,-.3,0],[-.07,-.37,0]],.042,.006),hT)}
- else{add(hd,new THREE.SphereGeometry(1,48,32,0,TAU,0,Math.PI*.5),hM,[-.006,.014,0],[.107,.125,.094],[0,0,.26]);add(hd,sph,hM,[-.048,-.02,0],[.068,.085,.086]);
-  [-.07,-.047,-.023,0,.023,.047,.07].forEach(z0=>{const q=1-Math.abs(z0)/.07;add(hd,tTube([[.09,.07+.012*q,z0*.9],[.075,.118+.012*q,z0*1.03],[.015,.135+.006*q,z0*1.06],[-.055,.115,z0],[-.1,.06,z0*.9]],.013+.004*q,.008),hT)})}
- const L=(geo,mat)=>add(g.root,geo,mat);
- const ua=limbG(f?[[0,.041],[.15,.043],[.45,.037],[.8,.031],[1,.029]]:[[0,.057],[.15,.06],[.42,.054],[.75,.043],[1,.038]]);g.uaL=L(ua,skin);g.uaR=L(ua,skin);g.slL=L(cyl(f?.056:.07,f?.064:.078),shirt);g.slR=L(cyl(f?.056:.07,f?.064:.078),shirt);
- const fa=limbG(f?[[0,.03],[.22,.034],[.6,.027],[1,.021]]:[[0,.038],[.25,.045],[.6,.034],[1,.027]]);g.faL=L(fa,skin);g.faR=L(fa,skin);g.elL=L(sph,skin);g.elR=L(sph,skin);g.elL.scale.setScalar(f?.029:.038);g.elR.scale.setScalar(f?.029:.038);
- g.haL=L(sph,wht);g.haR=L(sph,skin);g.haL.scale.set(.042,.052,.036);g.haR.scale.set(.04,.05,.034);
- const tk=f?[.05,.07]:[.06,.082],sk2=f?[.036,.05]:[.047,.058];
- const thG=limbG(f?[[0,.078],[.15,.08],[.5,.067],[.85,.052],[1,.047]]:[[0,.086],[.3,.08],[.7,.068],[1,.061]]),shG_=limbG(f?[[0,.045],[.18,.052],[.36,.054],[.7,.039],[.92,.029],[1,.029]]:[[0,.059],[.5,.056],[1,.055]]);
- g.thL=L(thG,leg);g.thR=L(thG,leg);g.shinL=L(shG_,leg);g.shinR=L(shG_,leg);
- g.knL=L(sph,leg);g.knR=L(sph,leg);g.knL.scale.setScalar(f?.045:.06);g.knR.scale.setScalar(f?.045:.06);
- if(f){g.soL=L(cyl(.04,.04),wht);g.soR=L(cyl(.04,.04),wht);g.shoL=L(cyl(.074,.082),low);g.shoR=L(cyl(.074,.082),low);g.hemL=L(cyl(.076,.076,1),wht);g.hemR=L(cyl(.076,.076,1),wht)}
+  add(g.pony,tTube([[0,0,0],[-.05,.025,0],[-.1,-.03,0],[-.11,-.17,0],[-.095,-.3,0],[-.07,-.37,0]],.042,.006),hT);
+  /* sun visor */
+  const vg=new THREE.Group();vg.position.set(0,.05,0);vg.rotation.z=.2;hd.add(vg);
+  add(vg,new THREE.CylinderGeometry(1,1,1,48,1,true),hatM,[0,0,0],[.113,.026,.101]);
+  add(vg,billGeo(.113,.101,.068,.4),hatM,[0,-.012,0])}
+ else{add(hd,new THREE.SphereGeometry(1,48,32,0,TAU,0,Math.PI*.5),hM,[-.006,.01,0],[.104,.112,.092],[0,0,.26]);add(hd,sph,hM,[-.048,-.02,0],[.068,.085,.086]);
+  /* golf cap */
+  const cg=new THREE.Group();cg.position.set(-.004,.022,0);cg.rotation.z=.25;hd.add(cg);
+  add(cg,new THREE.SphereGeometry(1,40,20,0,TAU,0,Math.PI*.5),hatM,[0,0,0],[.114,.108,.101]);
+  add(cg,sph,hatM,[0,.107,0],[.009,.005,.009]);
+  add(cg,billGeo(.114,.101,.072,.45),hatM,[0,-.001,0]);
+  add(cg,new THREE.CircleGeometry(.016,20),std('#f4f4f4',.6),[.104,.045,0],[.6,.5,1],[0,Math.PI/2,0])}
+ /* limbs */
+ g.armP=pwl(f?[[-.12,.045],[0,.043],[.3,.041],[.7,.034],[.95,.029],[1,.028],[1.2,.031],[1.5,.028],[1.85,.022],[2,.02]]:[[-.12,.06],[0,.058],[.25,.056],[.6,.048],[.9,.04],[1,.038],[1.2,.043],[1.45,.04],[1.8,.03],[2,.026]]);
+ g.slvP=u=>g.armP(u)+(f?.008:.012)+(f?.004:.008)*clamp(u/(f?.26:.45),0,1);g.slvU=f?.26:.45;
+ g.legP=pwl(f?[[-.12,.08],[0,.079],[.15,.08],[.5,.068],[.85,.052],[1,.049],[1.15,.05],[1.35,.054],[1.55,.047],[1.8,.033],[1.95,.029],[2.06,.03]]:[[-.12,.09],[0,.088],[.4,.082],[.9,.07],[1,.068],[1.4,.064],[1.85,.062],[2.06,.066]]);
+ const L=m=>{g.root.add(m);return m};
+ g.armL=L(limbMesh(28,14,skin));g.armR=L(limbMesh(28,14,skin));g.slvL=L(limbMesh(8,14,shirt));g.slvR=L(limbMesh(8,14,shirt));
+ g.legL=L(limbMesh(32,16,leg));g.legR=L(limbMesh(32,16,leg));
+ if(f){g.shoL=L(limbMesh(8,16,low));g.shoR=L(limbMesh(8,16,low));g.hemL=L(limbMesh(2,16,wht));g.hemR=L(limbMesh(2,16,wht));g.soL=L(limbMesh(4,14,wht));g.soR=L(limbMesh(4,14,wht))}
+ g.haL=add(g.root,sph,wht);g.haR=add(g.root,sph,skin);g.haL.scale.set(.04,.056,.035);g.haR.scale.set(.038,.054,.033);
+ /* modern golf shoes */
  g.ftL=new THREE.Group();g.ftR=new THREE.Group();g.root.add(g.ftL,g.ftR);
- const shoeA=std(pal.shoe,.6);[g.ftL,g.ftR].forEach(ft=>{add(ft,new THREE.BoxGeometry(.28,.028,.1),std('#d9d9d9',.7),[.05,-.08,0]);add(ft,sph,wht,[.06,-.045,0],[.14,.052,.05]);add(ft,sph,wht,[-.06,-.04,0],[.05,.05,.045]);add(ft,sph,shoeA,[.02,-.06,0],[.11,.022,.053])});
- g.club=new THREE.Group();g.root.add(g.club);const CLN=.88;
- add(g.club,cyl(.012,.0145),std('#1b1b1b',.85),[0,.12,0],[1,.27,1]);add(g.club,cyl(.0045,.0065),metal,[0,CLN/2,0],[1,CLN,1]);
- add(g.club,cyl(.007,.009),blk,[0,CLN-.06,0],[1,.03,1]);
- g.hw=new THREE.Group();g.club.add(g.hw);add(g.hw,sph,carbon,[.045,CLN+.01,0],[.062,.03,.056]);add(g.hw,new THREE.BoxGeometry(.004,.045,.1),std('#7c848e',.35,.9),[.104,CLN+.005,0]);
- g.hi=add(g.club,new THREE.BoxGeometry(.075,.042,.016),metal,[.035,CLN+.005,0]);
- g.hp=add(g.club,new THREE.BoxGeometry(.1,.024,.028),std('#b9c0c8',.3,1),[.04,CLN+.008,0]);
+ const SP=shoeParts(pal.shoe),laceM=std(f?'#cfd6e0':pal.shoe,.7),colM=std('#2a2b30',.8);
+ [g.ftL,g.ftR].forEach(ft=>{add(ft,SP.sole,soleM);add(ft,SP.out,outM);add(ft,SP.up,shoeM);
+  SP.laces.forEach(([x,y])=>add(ft,new THREE.BoxGeometry(.007,.004,.034),laceM,[x,y,0]));
+  add(ft,new THREE.TorusGeometry(.036,.008,6,18),colM,[-.03,-.012,0],[1.15,1,.95],[Math.PI/2,0,0])});
+ /* club: shaft length and head change per club */
+ g.club=new THREE.Group();g.root.add(g.club);
+ add(g.club,new THREE.CylinderGeometry(.012,.0145,1,16),std('#1b1b1b',.85),[0,.12,0],[1,.27,1]);
+ g.shaft=add(g.club,new THREE.CylinderGeometry(.0045,.0065,1,12),metal);g.shSteel=metal;g.shGra=std('#2a2d33',.35,.4);
+ g.heads=makeHeads(g.club);
  g.blob=add(g.root,shG,shM,[.1,.03,0],[.5,.5,.5],[-Math.PI/2,0,0]);
  g.root.traverse(o=>{if(o.isMesh&&o!==g.blob){o.castShadow=true;o.receiveShadow=true}});
  return g}
 const GFC={};
 function setGolfer(f){if(GF)S.remove(GF.root);fem=f;GF=GFC[f]||(GFC[f]=makeGolfer(f));GF.root.visible=true;S.add(GF.root);GF.blob.visible=!Q.hi;if(H)updAim();clubHead()}
-function clubHead(){if(!GF)return;const h=CL[club].hd;GF.hw.visible=h==='w';GF.hi.visible=h==='i';GF.hp.visible=h==='p'}
+function clubHead(){if(!GF)return;const A=AD[club];GF.heads.forEach((h,i)=>h.visible=i===club);GF.shaft.position.y=A.L/2;GF.shaft.scale.y=A.L;GF.shaft.material=club<2?GF.shGra:GF.shSteel;if(H&&(st==='aim'||st==='title'))updAim()}
 const REDC=new THREE.Color(0xff1e1e).convertSRGBToLinear();
 function tintGolfer(k){GF.mats.forEach(m=>{m.color.copy(m.userData.base).lerp(REDC,k*.6);m.emissive.setRGB(.35*k,0,0)})}
 const rotA=(v,a)=>v.clone().applyAxisAngle(NAX,a);
 let gLead=0;
+const _cx=new THREE.Vector3(),_cz=new THREE.Vector3();
 function poseGolfer(al,hg,sway,putt,breath,ext){
- const g=GF,fin=putt?0:clamp((-al-1.3)/1.1,0,1),kin=putt?0:clamp(al/2.2,0,1),pelY=(al>0?-.24*al:-.42*al)-gLead*.5-fin*.15,chY=(al>0?-.56*al:-.58*al)-gLead*.12;
- const tilt=(putt?.74:.64)-Math.max(0,-al-1)*.3-ext*.42;
+ const g=GF,A=AD[club]||AD[3],fin=putt?0:clamp((-al-1.3)/1.1,0,1),kin=putt?0:clamp(al/2.2,0,1),pelY=(al>0?-.24*al:-.42*al)-gLead*.5-fin*.15,chY=(al>0?-.56*al:-.58*al)-gLead*.12;
+ const tilt=(putt?.74:.64)+A.dT-Math.max(0,-al-1)*.3-ext*.42;
  const shZ=al>0?.025*al:Math.max(-.13,al*.09);
  g.pel.position.set(-.03+sway.x*.07+ext*.08-fin*.02,.925-(putt?.03:0)+breath*.004+ext*.07+fin*.03-gLead*.015,shZ-gLead*.07+sway.z*.07);g.pel.rotation.set(sway.z*.25,pelY,-sway.x*.25);
  g.spine.position.copy(g.pel.position);g.spine.position.y+=.05;g.spine.rotation.set(sway.z*.3,0,-tilt-sway.x*.3);g.chest.rotation.set(0,chY,0);
@@ -715,18 +812,22 @@ function poseGolfer(al,hg,sway,putt,breath,ext){
  if(g.pony){const hq=g.head.getWorldQuaternion(new THREE.Quaternion()),rq=g.root.getWorldQuaternion(new THREE.Quaternion()),yq=new THREE.Quaternion().setFromAxisAngle(UP,chY*.7);g.pony.quaternion.copy(hq.invert().multiply(rq).multiply(yq));g.pony.updateMatrixWorld(true)}
  const P=o=>g.root.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
  const sL=P(g.shL),sR=P(g.shR),hL=P(g.hipL),hR=P(g.hipR);
- const hand=rotA(H0,al).add(C0),cd=rotA(CD0,al+hg);hand.y+=ext*.1;hand.x+=ext*.03;const hand2=hand.clone().addScaledVector(cd,.085);
+ const hand=rotA(H0,al).add(C0).sub(PIV).applyQuaternion(A.q).add(PIV),cd=rotA(A.cd0,al+hg).applyQuaternion(A.q);hand.y+=ext*.1;hand.x+=ext*.03;const hand2=hand.clone().addScaledVector(cd,.085);
  const eL=ik(sL,hand,.3,.28,PL),eR=ik(sR,hand2,.3,.28,PR);
- place(g.uaL,sL,eL);place(g.uaR,sR,eR);place(g.slL,sL,sL.clone().lerp(eL,.45));place(g.slR,sR,sR.clone().lerp(eR,.45));
- place(g.faL,eL,hand);place(g.faR,eR,hand2);g.elL.position.copy(eL);g.elR.position.copy(eR);g.haL.position.copy(hand);g.haR.position.copy(hand2);
- g.club.position.copy(hand).addScaledVector(cd,-.04);g.club.quaternion.setFromUnitVectors(UP,cd);
+ limbUpd(g.armL,sL,eL,hand,PL,g.armP,-.12,2);limbUpd(g.armR,sR,eR,hand2,PR,g.armP,-.12,2);
+ limbUpd(g.slvL,sL,eL,hand,PL,g.slvP,-.12,g.slvU);limbUpd(g.slvR,sR,eR,hand2,PR,g.slvP,-.12,g.slvU);
+ g.haL.position.copy(hand);g.haR.position.copy(hand2);g.haL.quaternion.setFromUnitVectors(UP,cd);g.haR.quaternion.copy(g.haL.quaternion);
+ g.club.position.copy(hand).addScaledVector(cd,-.04);
+ _cz.copy(NZ);_cz.applyAxisAngle(NAX,al+hg).applyQuaternion(A.q);_cz.addScaledVector(cd,-_cz.dot(cd)).normalize();_cx.crossVectors(cd,_cz);
+ _m4.makeBasis(_cx,cd,_cz);g.club.quaternion.setFromRotationMatrix(_m4);
  const lift=putt?0:Math.max(al<-1?Math.min(.1,(-al-1)*.08):0,gLead*.02);
- const aL=new THREE.Vector3(0,.1,-.21),aR=new THREE.Vector3(-lift*.5,.1+lift,.21-fin*.03);
+ const aL=new THREE.Vector3(0,.1,-A.st),aR=new THREE.Vector3(-lift*.5,.1+lift,A.st-fin*.03);
  const pL=PKL.clone().lerp(new THREE.Vector3(1,0,.55),kin).normalize(),pR=PKR.clone().lerp(new THREE.Vector3(.6,0,-1),Math.max(fin,gLead*.5)).normalize();
  const kL=ik(hL,aL,.45,.44,pL),kR=ik(hR,aR,.45,.44,pR);
- place(g.thL,hL,kL);place(g.thR,hR,kR);place(g.shinL,kL,aL);place(g.shinR,kR,aR);g.knL.position.copy(kL);g.knR.position.copy(kR);
- if(g.soL){place(g.soL,aL.clone().lerp(kL,.14),aL);place(g.soR,aR.clone().lerp(kR,.14),aR)}
- if(g.shoL){place(g.shoL,hL.clone().lerp(kL,-.08),hL.clone().lerp(kL,.3));place(g.shoR,hR.clone().lerp(kR,-.08),hR.clone().lerp(kR,.3));place(g.hemL,hL.clone().lerp(kL,.29),hL.clone().lerp(kL,.33));place(g.hemR,hR.clone().lerp(kR,.29),hR.clone().lerp(kR,.33))}
+ limbUpd(g.legL,hL,kL,aL,pL,g.legP,-.12,2.06);limbUpd(g.legR,hR,kR,aR,pR,g.legP,-.12,2.06);
+ if(g.shoL){limbUpd(g.shoL,hL,kL,aL,pL,g.legP,-.14,.32,.018);limbUpd(g.shoR,hR,kR,aR,pR,g.legP,-.14,.32,.018);
+  limbUpd(g.hemL,hL,kL,aL,pL,g.legP,.29,.33,.022);limbUpd(g.hemR,hR,kR,aR,pR,g.legP,.29,.33,.022);
+  limbUpd(g.soL,hL,kL,aL,pL,g.legP,1.86,2.04,.004);limbUpd(g.soR,hR,kR,aR,pR,g.legP,1.86,2.04,.004)}
  g.ftL.position.copy(aL);g.ftL.rotation.set(0,.25,0);g.ftR.position.copy(aR);g.ftR.rotation.set(0,-.1+lift*5,lift*7)}
 
 /* ---------- game state ---------- */
@@ -780,7 +881,7 @@ function autoAim(){pickRT();
  updAim()}
 function updAim(){
  const dx=Math.sin(aim),dy=Math.cos(aim),rx=dy,ry=-dx,p=isPutt();
- if(GF){const k=.85*GF.root.scale.x;GF.root.position.copy(V(ball.x-rx*k,ball.y-ry*k,gh(ball.x,ball.y)));GF.root.rotation.y=-aim}
+ if(GF){const k=AD[club].D*GF.root.scale.x;GF.root.position.copy(V(ball.x-rx*k,ball.y-ry*k,gh(ball.x,ball.y)));GF.root.rotation.y=-aim}
  const cr=p?puttR():carry100();Lp={x:ball.x+dx*cr,y:ball.y+dy*cr};
  landRing.position.copy(VG(Lp.x,Lp.y,.08));
  const ap=p?0:cr*Math.tan(CL[club].l*D2R)/4,b0=gh(ball.x,ball.y);dotP.length=0;

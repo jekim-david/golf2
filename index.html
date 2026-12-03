@@ -177,11 +177,12 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-153236';
+const BUILD='20261203-160014';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -777,7 +778,7 @@ function makeGolfer(f){
   add(ey,lidU,skin,[0,.0004,0],[.0158,.0158,.0158],[0,0,-.42]);add(ey,lidD,skin,[0,-.0004,0],[.0154,.0154,.0154],[0,0,Math.PI+.3]);
   add(hd,new THREE.BoxGeometry(.014,f?.004:.006,.03),brow,[.089,.036,.036*s_],null,[s_*.16,0,-.22])});
  /* wrap-around sport sunglasses */
- {const sg=new THREE.Group();sg.position.set(0,.014,0);hd.add(sg);
+ {const sg=new THREE.Group();sg.position.set(0,.014,0);hd.add(sg);g.sg=sg;
   sg.add(new THREE.Mesh(shadesGeo(f?['#2a1712','#7a4a36']:['#07090e','#1d4a78']),std('#ffffff',.06,.7,{vertexColors:true,side:THREE.DoubleSide})));
   const fm=std(f?'#e9e2dc':'#16181c',.35,.25),tp=[];for(let k=0;k<=8;k++){const th=-1.2+2.4*k/8;tp.push([.115*Math.cos(th),.022-.005*th*th,.1*Math.sin(th)])}
   add(sg,tTube(tp,.0032,.0032),fm);
@@ -789,12 +790,12 @@ function makeGolfer(f){
   g.pony=new THREE.Group();g.pony.position.set(-.08,.095,0);hd.add(g.pony);
   add(g.pony,tTube([[0,0,0],[-.05,.025,0],[-.1,-.03,0],[-.11,-.17,0],[-.095,-.3,0],[-.07,-.37,0]],.042,.006),hT);
   /* sun visor */
-  const vg=new THREE.Group();vg.position.set(0,.05,0);vg.rotation.z=.2;hd.add(vg);
+  const vg=new THREE.Group();vg.position.set(0,.05,0);vg.rotation.z=.2;hd.add(vg);g.hat=vg;
   add(vg,new THREE.CylinderGeometry(1,1,1,48,1,true),hatM,[0,0,0],[.113,.026,.101]);
   add(vg,billGeo(.113,.101,.068,.4),hatM,[0,-.012,0])}
  else{add(hd,new THREE.SphereGeometry(1,48,32,0,TAU,0,Math.PI*.5),hM,[-.006,.01,0],[.104,.112,.092],[0,0,.26]);add(hd,sph,hM,[-.048,-.02,0],[.068,.085,.086]);
   /* golf cap */
-  const cg=new THREE.Group();cg.position.set(-.004,.022,0);cg.rotation.z=.25;hd.add(cg);
+  const cg=new THREE.Group();cg.position.set(-.004,.022,0);cg.rotation.z=.25;hd.add(cg);g.hat=cg;
   add(cg,new THREE.SphereGeometry(1,40,20,0,TAU,0,Math.PI*.5),hatM,[0,0,0],[.114,.108,.101]);
   add(cg,sph,hatM,[0,.107,0],[.009,.005,.009]);
   add(cg,billGeo(.114,.101,.072,.45),hatM,[0,-.001,0]);
@@ -821,6 +822,7 @@ function makeGolfer(f){
  g.heads=makeHeads(g.club);
  g.blob=add(g.root,shG,shM,[.1,.03,0],[.5,.5,.5],[-Math.PI/2,0,0]);
  g.root.traverse(o=>{if(o.isMesh&&o!==g.blob){o.castShadow=true;o.receiveShadow=true}});
+ if(MH[f])mhAttach(g);else mhLoad(f);
  return g}
 const GFC={};
 function setGolfer(f){if(GF)S.remove(GF.root);fem=f;GF=GFC[f]||(GFC[f]=makeGolfer(f));GF.root.visible=true;S.add(GF.root);GF.blob.visible=!Q.hi;if(H)updAim();clubHead()}
@@ -857,7 +859,71 @@ function poseGolfer(al,hg,sway,putt,breath,ext){
  if(g.shoL){limbUpd(g.shoL,hL,kL,aL,pL,g.legP,-.14,.32,.018);limbUpd(g.shoR,hR,kR,aR,pR,g.legP,-.14,.32,.018);
   limbUpd(g.hemL,hL,kL,aL,pL,g.legP,.29,.33,.022);limbUpd(g.hemR,hR,kR,aR,pR,g.legP,.29,.33,.022);
   limbUpd(g.soL,hL,kL,aL,pL,g.legP,1.86,2.04,.004);limbUpd(g.soR,hR,kR,aR,pR,g.legP,1.86,2.04,.004)}
- g.ftL.position.copy(aL);g.ftL.rotation.set(0,.25,0);g.ftR.position.copy(aR);g.ftR.rotation.set(0,-.1+lift*5,lift*7)}
+ g.ftL.position.copy(aL);g.ftL.rotation.set(0,.25,0);g.ftR.position.copy(aR);g.ftR.rotation.set(0,-.1+lift*5,lift*7);
+ if(g.mh)mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt)}
+/* ---------- MakeHuman golfers (CC0 models built with MPFB): a skinned body driven by the same procedural swing.
+   The old jointed body stays in the scene graph (hidden) and supplies pelvis / chest / head orientation; arms and legs are re-solved with the model's own bone lengths. ---------- */
+const MH={},MHK={hs:.86,eye:[.0715,.013,0],wrist:.065};
+const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qr=new THREE.Quaternion(),_w1=new THREE.Vector3(),_w2=new THREE.Vector3(),_w3=new THREE.Vector3();
+const MHL={};function mhLoad(f){if(!THREE.GLTFLoader||MHL[f])return;MHL[f]=1;[f].forEach(f=>{try{new THREE.GLTFLoader().load('assets/golfer_'+(f?'f':'m')+'.glb',gl=>{try{mhSetup(f,gl.scene)}catch(e){console.warn('mh',e)}},undefined,()=>{})}catch(e){}})}
+function mhSetup(f,sc){
+ const B={},meshes=[];let eyes=null;
+ sc.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){meshes.push(o);const a=/eyebrow|short0|ponytail|lash/i.test(o.name);const m=o.material;m.transparent=false;m.depthWrite=true;m.alphaTest=a?.5:0;if(!a){m.alphaMap=null}m.side=a?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true;
+  o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;if(/low-poly/i.test(o.name))eyes=o}});
+ sc.updateMatrixWorld(true);{const body=meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||meshes.find(o=>o.isSkinnedMesh);if(body)body.skeleton.pose();sc.updateMatrixWorld(true)}
+ const wrap=new THREE.Group();wrap.rotation.y=Math.PI/2;wrap.add(sc);
+ const rest=new Map();Object.values(B).forEach(b=>rest.set(b,b.quaternion.clone()));
+ MH[f]={wrap,sc,B,rest,meshes,eyes};if(GFC[f])mhAttach(GFC[f])}
+const mhRL=(g,o,v)=>g.root.worldToLocal(o.getWorldPosition(v||new THREE.Vector3()));
+const mhRQ=(g,o,q)=>{g.root.getWorldQuaternion(_qr).invert();return (q||new THREE.Quaternion()).copy(_qr).multiply(o.getWorldQuaternion(_q2))};
+function mhSetQ(g,b,qRoot){mhRQ(g,b.parent,_q1).invert();b.quaternion.copy(_q1).multiply(qRoot);b.updateMatrixWorld(true)}
+function mhAim(g,b,child,T){const P=mhRL(g,b,_w1),C=mhRL(g,child,_w2),d0=C.sub(P).normalize(),d1=_w3.copy(T).sub(P).normalize();
+ const q=mhRQ(g,b);mhSetQ(g,b,new THREE.Quaternion().setFromUnitVectors(d0,d1).multiply(q))}
+function mhAttach(g){const M=MH[g.f];if(!M||g.mh)return;
+ const k=1/g.root.scale.x;M.wrap.scale.setScalar(k);g.root.add(M.wrap);g.root.updateMatrixWorld(true);
+ const B=M.B;
+ /* rest data in golfer-root space */
+ M.rw=new Map();Object.values(B).forEach(b=>M.rw.set(b,mhRQ(g,b)));
+ M.pel0=mhRL(g,B.pelvis);M.ank0=mhRL(g,B.foot_l).y;
+ const len=(a,b)=>mhRL(g,a).distanceTo(mhRL(g,b));
+ M.la=[len(B.upperarm_l,B.lowerarm_l),len(B.lowerarm_l,B.hand_l)];M.ll=[len(B.thigh_l,B.calf_l),len(B.calf_l,B.foot_l)];
+ /* curl the fingers round the grip */
+ M.fing=[];['index','middle','ring','pinky'].forEach(n=>['l','r'].forEach(s=>[1,2,3].forEach(i=>{const b=B[n+'_0'+i+'_'+s];if(b)M.fing.push([b,i===1?1.15:1.3])})));
+ ['l','r'].forEach(s=>[1,2,3].forEach(i=>{const b=B['thumb_0'+i+'_'+s];if(b)M.fing.push([b,.45])}));
+ /* cap / visor and sunglasses move from the hidden head onto the model's head bone */
+ const hold=new THREE.Group();B.head.add(hold);
+ const eb=new THREE.Box3().setFromObject(M.eyes||B.head),ec=eb.getCenter(new THREE.Vector3());ec.copy(g.root.worldToLocal(ec));
+ const s=MHK.hs,org=ec.clone().sub(new THREE.Vector3(...MHK.eye).multiplyScalar(s));
+ const Mw=new THREE.Matrix4().compose(org,new THREE.Quaternion(),new THREE.Vector3(s,s,s));
+ const Mb=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(g.root.matrixWorld).invert(),B.head.matrixWorld);
+ const Ml=new THREE.Matrix4().multiplyMatrices(Mb.invert(),Mw);Ml.decompose(hold.position,hold.quaternion,hold.scale);
+ [g.sg,g.hat].forEach(o=>{if(o)hold.add(o)});if(g.hat){g.hat.scale.multiplyScalar(g.f?1.04:1.13);g.hat.position.y+=g.f?.004:.012}
+ /* hide the old body */
+ [g.pel,g.armL,g.armR,g.slvL,g.slvR,g.legL,g.legR,g.shoL,g.shoR,g.hemL,g.hemR,g.soL,g.soR,g.haL,g.haR,g.ftL,g.ftR].forEach(o=>{if(o)o.visible=false});
+ g.chest.children.forEach(o=>{if(o!==g.head)o.visible=false});g.head.children.forEach(o=>o.visible=false);
+ M.meshes.forEach(o=>{const m=o.material;if(!m.userData.base){m.userData.base=m.color.clone();g.mats.push(m)}});
+ g.mh=M}
+function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt){const M=g.mh,B=M.B;
+ M.rest.forEach((q,b)=>b.quaternion.copy(q));B.pelvis.position.copy(M.pelP||(M.pelP=B.pelvis.position.clone()));M.wrap.updateMatrixWorld(true);
+ const Q=o=>mhRQ(g,o),R=b=>M.rw.get(b);
+ /* pelvis */
+ const pp=M.pel0.clone().add(_w3.copy(g.pel.position).sub(new THREE.Vector3(-.03,.925,0)));
+ B.pelvis.position.copy(B.pelvis.parent.worldToLocal(g.root.localToWorld(pp)));
+ const qp=Q(g.pel).multiply(_q1.setFromAxisAngle(ZAX,-tilt*.55)),qc=Q(g.chest),qh=Q(g.head);
+ mhSetQ(g,B.pelvis,qp.clone().multiply(R(B.pelvis)));
+ [[B.spine_01,.35],[B.spine_02,.7],[B.spine_03,1]].forEach(([b,t])=>mhSetQ(g,b,qp.clone().slerp(qc,t).multiply(R(b))));
+ mhSetQ(g,B.neck_01,qc.clone().slerp(qh,.5).multiply(R(B.neck_01)));mhSetQ(g,B.head,qh.clone().multiply(R(B.head)));
+ /* arms: wrists sit up the grip from the hand centres */
+ [[B.upperarm_l,B.lowerarm_l,B.hand_l,hand,PL],[B.upperarm_r,B.lowerarm_r,B.hand_r,hand2,PR]].forEach(([u,l,h,T,pole])=>{
+  const S=mhRL(g,u),W=T.clone().addScaledVector(cd,-MHK.wrist),E=ik(S,W,M.la[0],M.la[1],pole);
+  mhAim(g,u,l,E);mhAim(g,l,h,W);const mid=h.children.find(c=>/middle_01/.test(c.name));if(mid)mhAim(g,h,mid,W.clone().addScaledVector(cd,.1))});
+ M.fing.forEach(([b,a])=>{b.quaternion.multiply(_q1.setFromAxisAngle(MHK.fax||(MHK.fax=new THREE.Vector3(1,0,0)),a))});
+ /* legs */
+ [[B.thigh_l,B.calf_l,B.foot_l,aL,g.ftL,pL],[B.thigh_r,B.calf_r,B.foot_r,aR,g.ftR,pR]].forEach(([t,c,ft,A,fo,pk])=>{
+  const H=mhRL(g,t),T=A.clone();T.y=M.ank0+(A.y-.1);const K=ik(H,T,M.ll[0],M.ll[1],pk);mhAim(g,t,c,K);mhAim(g,c,ft,T);
+  mhSetQ(g,ft,Q(fo).multiply(R(ft)))});
+ M.wrap.updateMatrixWorld(true)}
+
 
 /* ---------- game state ---------- */
 let MODE='round',CI=0,PRS={best:{},cnt:0,sum:0},RTF=[],RTS=[];

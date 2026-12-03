@@ -43,5 +43,14 @@ THE SOFTWARE.
 - 원본: Kloofendal 48d Partly Cloudy (Pure Sky), Leafy Grass, Sand 01, Bark Brown 02, Tree Small 02(잎), Fir Tree 01(솔잎) — https://polyhaven.com
 - 게임용으로 크기를 줄이고 잘라 다시 구성했습니다.
 
+## MakeHuman 선수 모델 (assets/golfer_m.glb, golfer_f.glb)
+- 용도: 남녀 선수의 몸, 얼굴, 머리카락, 옷, 신발
+- 제작: MakeHuman 커뮤니티의 MPFB(Blender 확장)로 생성, makehuman_system_assets_cc0 자료 사용
+- 라이선스: MakeHuman으로 만든 모델과 CC0 자료집은 CC0 1.0 (상업적 사용 가능) — https://www.makehumancommunity.org/content/license_explanation.html
+- 옷 색은 골프웨어에 맞게 다시 칠했습니다. MPFB 프로그램 자체(GPL)는 게임에 포함되지 않습니다.
+
+## glTF 불러오기 (three.js GLTFLoader, MIT)
+- three.js와 같은 MIT 라이선스, jsDelivr에서 불러옴
+
 ## 직접 제작한 요소
-골퍼 모델, 코스 배치와 지형, 나무 형태, 바다와 설산 배경, 효과음, 아이콘은 게임 코드 안에서 직접 생성됩니다.
+선수 동작(스윙), 모자·선바이저·선글라스, 클럽, 코스 배치와 지형, 나무 형태, 바다와 설산 배경, 효과음, 아이콘은 게임 코드 안에서 직접 생성됩니다.

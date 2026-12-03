@@ -167,12 +167,12 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
   <div class="seg sm" id="qsel"><button data-q="1" class="on">그래픽 고품질</button><button data-q="0">가벼움 (저사양)</button></div>
   <details><summary>조작 방법</summary>
   <ul class="how">
-    <li><i style="background:#bfeaff">왼손</i><span><b>밸런스(템포)</b>: 왼쪽을 누르고 아래로 당깁니다. 많이 당길수록 템포 점이 빠르게 초록 임팩트 존으로 갑니다. 존을 지나치면 몸이 붉어지고 상체가 일어서며 타점이 크게 흔들립니다.</span></li>
-    <li><i style="background:#ffe78a">오른손</i><span><b>힘과 구질</b>: 당긴 길이만큼 힘이 실리고, 크게 당길수록 페이스 위 커서의 흔들림 폭도 커집니다. 수직은 스트레이트, 왼쪽 아래는 드로우, 오른쪽 아래는 페이드입니다.</span></li>
-    <li><i style="background:#c9f3c0">임팩트</i><span>템포 점이 임팩트 존에 닿는 순간 커서가 스윗스팟을 지납니다. 그때 오른손을 떼면 정타입니다. 토우는 왼쪽, 힐은 오른쪽으로 휘고 상단과 하단은 탄도가 달라집니다.</span></li>
+    <li><i style="background:#bfeaff">왼손</i><span><b>스윙속도</b>: 왼쪽을 누르고 아래로 당깁니다. 많이 당길수록 거리가 늘고(-20%~+10%) 단면의 타점 가능 영역도 넓어집니다.</span></li>
+    <li><i style="background:#ffe78a">오른손</i><span><b>스윙크기</b>: 아래로 당길수록 스윙이 커지고 타점 포인터가 좌우로 빨리 움직입니다. 수직은 스트레이트, 왼쪽 아래는 드로우, 오른쪽 아래는 페이드입니다.</span></li>
+    <li><i style="background:#c9f3c0">임팩트</i><span>오른손을 떼는 순간이 임팩트입니다. 포인터가 스윗스팟에 있을 때 떼면 정타, 안쪽은 드로우, 바깥쪽은 페이드입니다.</span></li>
   </ul></details>
   <button class="btn" id="go">시작하기</button>
-  <p class="small">위쪽 화면을 좌우로 드래그하면 방향을 조정합니다. PC에서는 마우스로만 스윙하고 밸런스는 자동으로 처리됩니다.</p>
+  <p class="small">위쪽 화면을 좌우로 드래그하면 방향을 조정합니다. PC에서는 마우스로만 스윙하고 스윙속도는 자동으로 처리됩니다.</p>
   <p class="small cpy">© 2026 jekim-david · All rights reserved · 무단 복제·배포 금지</p>
 </div></div>
 
@@ -182,7 +182,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-183108';
+const BUILD='20261203-193903';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1006,7 +1006,7 @@ let bTimer=0;
 function banner(t,s,col_,ms){$('bt').textContent=t;$('bt').style.color=col_||'#fff';$('bs').textContent=s||'';$('banner').classList.add('on');clearTimeout(bTimer);bTimer=setTimeout(()=>$('banner').classList.remove('on'),ms||1400)}
 let warnT=0;function flash(t){warnT=1.6;$('hint').textContent=t;$('hint').className='warn'}
 function hintText(){if(warnT>0)return;let t='';
- if(st==='aim')t=isPutt()?'오른쪽을 아래로 당겨 거리를 맞추고, 커서가 스윗스팟에 올 때 떼세요 · 노란 점이 흘러가는 쪽이 내리막':ptr.bal?'오른손을 당길수록 스윙이 커지고 타점이 빨리 움직여요 · 손을 떼면 임팩트':'왼손 밸런스를 당길수록 빨라져 거리↑·타점 영역↑ · 오른손으로 스윙 · 위쪽 드래그로 방향';
+ if(st==='aim')t=isPutt()?'오른쪽을 아래로 당겨 거리를 맞추고, 커서가 스윗스팟에 올 때 떼세요 · 노란 점이 흘러가는 쪽이 내리막':ptr.bal?'오른손을 당길수록 스윙이 커지고 타점이 빨리 움직여요 · 손을 떼면 임팩트':'왼손 스윙속도를 당길수록 거리↑·타점 영역↑ · 오른손으로 스윙크기 · 위쪽 드래그로 방향';
  else if(st==='swing')t='';
  else if(st==='fly')t='화면을 탭하면 빨리 감기';
  else if(st==='bird'||(st==='intro'&&ov&&ov.o))t='탭하면 건너뛰기';
@@ -1280,7 +1280,7 @@ ctl.addEventListener('pointerdown',e=>{au();const x=e.clientX,y=e.clientY;
  if(inPads&&x<W/2&&!putt&&!ptr.bal&&st==='aim'){ptr.bal={id:e.pointerId,x,y,sx:x,sy:y};cap(e);return}
  if(inPads&&x>=W/2&&!ptr.sw&&st==='aim'){
   const mouse=e.pointerType==='mouse';
-  if(!putt&&!ptr.bal&&!mouse){flash('먼저 왼손으로 밸런스를 누르세요');return}
+  if(!putt&&!ptr.bal&&!mouse){flash('먼저 왼손으로 스윙속도를 누르세요');return}
   ptr.sw={id:e.pointerId,sx:x,sy:y,x,y,mouse};cap(e);startSwing();return}
  if(!inPads&&st==='aim'&&!ptr.aim){ptr.aim={id:e.pointerId,x};cap(e)}});
 ctl.addEventListener('pointermove',e=>{const id=e.pointerId,x=e.clientX,y=e.clientY;
@@ -1297,7 +1297,13 @@ ctl.addEventListener('pointerup',e=>up(e,false));ctl.addEventListener('pointerca
 function txt(s,x,y,size,c_,al){cx.font=`${size}px Jua, sans-serif`;cx.textAlign=al||'center';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=4;cx.strokeStyle='rgba(20,48,90,.85)';cx.strokeText(s,x,y);cx.fillStyle=c_;cx.fillText(s,x,y)}
 function circ(x,y,r,fill,stroke,lw){cx.beginPath();cx.arc(x,y,Math.max(.1,r),0,TAU);if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.lineWidth=lw||2;cx.strokeStyle=stroke;cx.stroke()}}
 function arcS(x,y,r,a0,a1,c_,w){cx.beginPath();cx.arc(x,y,r,a0,a1);cx.strokeStyle=c_;cx.lineWidth=w;cx.lineCap='round';cx.stroke()}
-function pad(x,on,c_,l1,l2){circ(x,py,pr+6,'rgba(20,48,90,.2)');circ(x,py,pr,on?c_:'rgba(255,255,255,.3)','#fff',3);txt(l1,x,py-8,18,'#fff');txt(l2,x,py+14,13,'#fff')}
+function pad(x,on,c_,l1,ar){circ(x,py,pr+6,'rgba(20,48,90,.2)');circ(x,py,pr,on?c_:'rgba(255,255,255,.3)','#fff',3);txt(l1,x,py-10,17,'#fff');
+ cx.save();cx.strokeStyle='#fff';cx.fillStyle='#fff';cx.lineWidth=2.6;cx.lineCap='round';cx.lineJoin='round';cx.shadowColor='rgba(20,48,90,.6)';cx.shadowBlur=3;
+ const arrow=(x0,y0,x1,y1,bend)=>{const mx=(x0+x1)/2+bend,my=(y0+y1)/2;cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(mx,my,x1,y1);cx.stroke();
+  const a=Math.atan2(y1-my,x1-mx),h=7;cx.beginPath();cx.moveTo(x1+Math.cos(a)*2,y1+Math.sin(a)*2);cx.lineTo(x1-Math.cos(a-.5)*h,y1-Math.sin(a-.5)*h);cx.lineTo(x1-Math.cos(a+.5)*h,y1-Math.sin(a+.5)*h);cx.closePath();cx.fill()};
+ const y0=py+4,y1=py+26;
+ if(ar===3){arrow(x-4,y0,x-18,y1-2,-5);arrow(x,y0,x,y1,0);arrow(x+4,y0,x+18,y1-2,5)}else arrow(x,y0,x,y1,0);
+ cx.restore()}
 let carbonPat=null;
 function getCarbon(){if(carbonPat)return carbonPat;const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle='#16181c';g.fillRect(0,0,8,8);g.fillStyle='#2b2f36';g.fillRect(0,0,4,4);g.fillRect(4,4,4,4);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,0,4,1);g.fillRect(4,4,4,1);return carbonPat=cx.createPattern(c,'repeat')}
 function facePath(x,y,w,h,hd){cx.beginPath();
@@ -1422,8 +1428,8 @@ function draw2d(){
  if(st==='aim'||st==='swing'){distGauge();
   if(st==='aim'&&!putt&&landRing.visible)label3d(landRing,'최대 '+M(carry100()*distMul(lpNow()))+'m','#fff');
   if(st==='swing'&&sw&&powMark.visible)label3d(powMark,(putt?'':'정타 ')+M(putt?puttR()*sw.P:carry100()*sw.P*distMul(sw.lp))+'m',sw.P>.8?'#ffd23f':'#9ef59a');
-  if(!putt){if(ptr.bal)drawBal(1,ptr.bal,sw?sw.q:0,sw?sw.lp:clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1));else pad(LP.x,false,'','밸런스','아래로 당기기')}
-  pad(RP.x,!!ptr.sw,'#ffd23fcc','스윙','아래로 당기기');
+  if(!putt){if(ptr.bal)drawBal(1,ptr.bal,sw?sw.q:0,sw?sw.lp:clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1));else pad(LP.x,false,'','스윙속도',1)}
+  pad(RP.x,!!ptr.sw,'#ffd23fcc','스윙크기',isPutt()?1:3);
   if(ptr.sw&&sw){const s=ptr.sw;cx.save();cx.lineWidth=2;
    [.5,.8,1].forEach(f=>{cx.beginPath();cx.arc(s.sx,s.sy,pull*f,Math.PI/2-(putt?.12:SHAPE_DEG*D2R),Math.PI/2+(putt?.12:SHAPE_DEG*D2R));cx.strokeStyle=f>.8?'rgba(255,210,63,.75)':'rgba(255,255,255,.5)';cx.stroke()});
    cx.setLineDash([4,6]);cx.lineWidth=3;

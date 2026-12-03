@@ -182,7 +182,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-163911';
+const BUILD='20261203-165942';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1069,7 +1069,7 @@ function pathPos(s,f0){const k=Math.floor(s/LC),u=s-k*LC,fk=f0+k*1.5*Math.PI;
  const a=fk+Math.PI+(u-CH)/.8;return{x:.8*Math.cos(a),y:.8*Math.sin(a)}}
 const curSpeed=P=>.8*(1+1.4*P*P);
 const focusR=P=>RF0*(1-.55*P*P);
-const SHAPE_DEG=35;
+const SHAPE_DEG=35,CLROAM=[1,.95,.86,.8,.74,.7,.66],CLSW=[1.9,1.8,1.65,1.55,1.45,1.4,1.35];
 const KD=.0027,KL=.0009;
 function airStep(o,h,lift){const sp=Math.hypot(o.vx,o.vy,o.vh);o.vx+=(o.ax-KD*sp*o.vx)*h;o.vy+=(o.ay-KD*sp*o.vy)*h;o.vh+=(-G_-KD*sp*o.vh+lift*sp*sp)*h;o.x+=o.vx*h;o.y+=o.vy*h;o.z+=o.vh*h}
 function carryFor(v,th,lift){const o={x:0,y:0,z:0,vx:v*Math.cos(th),vy:0,vh:v*Math.sin(th),ax:0,ay:0};for(let i=0;i<4000;i++){airStep(o,1/120,lift);if(o.z<0&&o.vh<0)break}return o.x}
@@ -1091,13 +1091,16 @@ function updSwing(dt){
  const c=CL[club],L=LIE[lie],p=ptr.sw,putt=isPutt();
  {const pdx=p.x-p.sx,pdy=p.y-p.sy;sw.P=pdy>4?clamp(Math.hypot(pdx,pdy)/pull,0,1):0;sw.shape=putt||pdy<10?0:clamp(Math.atan2(pdx,pdy)/(SHAPE_DEG*D2R),-1,1)}
  sw.Ps+=(sw.P-sw.Ps)*(1-Math.exp(-dt*10));sw.el+=dt;
- const A=.3+.7*sw.Ps;sw.sweet=clamp(.34*(1-.5*sw.P*sw.P)*c.a*L.a,.07,.45);
+ /* longer club = wider roaming of the impact cursor (harder to centre) */
+ const A=(.3+.7*sw.Ps)*(putt?1:(CLROAM[club]??.8));sw.sweet=clamp(.34*(1-.5*sw.P*sw.P)*c.a*L.a,.07,.45);if(!putt&&sw.q>1.1)sw.sweet*=.5;
  if(putt){sw.q=1;sw.s+=curSpeed(sw.Ps)*.85*dt;const pp=pathPos(sw.s,sw.f0);sw.cur={x:pp.x*A,y:pp.y*A};return}
  let lp=.5;if(ptr.bal)lp=clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1);else if(!sw.auto)sw.lost=true;
  sw.lp=lp;sw.q+=.606*(.4+1.4*lp)*dt;
  const q=sw.q,gq=x=>.6*x+.4*x*x;sw.s=sw.anchor-TH*curSpeed(sw.Ps)*(gq(1)-gq(q));
  const pp=pathPos(sw.s,sw.f0);let x=pp.x*A,y=pp.y*A;
- if(q>1.1){const k=Math.min(1,(q-1.1)/.15)*A;sw.jt=(sw.jt||0)+dt;x+=(Math.sin(sw.jt*37)*.5+(Math.random()-.5))*.6*k;y+=(Math.cos(sw.jt*43)*.5+(Math.random()-.5))*.6*k}
+ /* impact window (tempo 0.9-1.1): with the balance held the cursor sweeps through the sweet spot twice, at q=0.95 and q=1.05 */
+ {const wv=_sm(.84,.9,q)*(1-_sm(1.1,1.16,q));if(wv>0){const o=Math.sin((q-.95)/.1*Math.PI)*sw.sweet*(CLSW[club]??1.6),dr=sw.f0+.6;let ox=Math.cos(dr)*o,oy=Math.sin(dr)*o;if(sw.lost){ox+=(Math.random()-.5)*.5*A;oy+=(Math.random()-.5)*.5*A}x=x*(1-wv)+ox*wv;y=y*(1-wv)+oy*wv}}
+ if(q>1.1){const k=Math.min(1,(q-1.1)/.12)*A;sw.jt=(sw.jt||0)+dt;x+=(Math.sin(sw.jt*37)*.5+(Math.random()-.5))*1.05*k;y+=(Math.cos(sw.jt*43)*.5+(Math.random()-.5))*1.05*k}
  const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
  sw.cur={x,y};sw.eNow=0;sway={x:0,z:0};
  sw.land=previewDots(Math.max(8,carry100()*sw.P*distMul(sw.lp)),sw.shape);
@@ -1112,7 +1115,7 @@ function release(forced){
   if(q<.9){tempo='under';tm=.35+.65*Math.pow(q/.9,1.2)}
   else if(q>1.1){tempo='over';const o=q-1.1;tm=1+Math.min(.06,o*.3);b=Math.min(1.3,b+o*2)}
   if(forced){b=Math.min(1.3,b+.5)}}
- const g=r<=s&&b<.35&&tempo==='ok'?'PERFECT':em<.3&&b<.6&&q>.82&&q<1.18?'GREAT':em<.65&&b<.95?'GOOD':'MISS';
+ const g=r<=s&&b<.35&&tempo==='ok'?'PERFECT':em<.3&&b<.6&&q>.82&&q<1.14?'GREAT':em<.65&&b<.95?'GOOD':'MISS';
  if(tempo==='under')notes.push('미완스윙');if(tempo==='over')notes.push(forced?'오버스윙 · 균형 무너짐':'오버스윙');
  const hd=CL[club].hd;
  if(ex>.2)notes.push(hd==='w'?'토우 (훅 회전)':hd==='p'?'토우 (밀림)':'토우');if(ex<-.2)notes.push(hd==='w'?'힐 (슬라이스 회전)':hd==='p'?'힐 (당김)':'힐');

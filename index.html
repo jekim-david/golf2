@@ -1,7 +1,15 @@
 <!doctype html>
+<!--
+  밸런스 골프 (Balance Golf)
+  Copyright (c) 2026 jekim-david. All rights reserved.
+  무단 복제, 수정, 배포, 판매를 금지합니다. No permission is granted to copy, modify, distribute or sell this work.
+  Third-party: three.js (MIT), Jua font (SIL OFL 1.1). See THIRD_PARTY_NOTICES.md in the repository.
+-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="jekim-david">
+<meta name="copyright" content="© 2026 jekim-david. All rights reserved.">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -84,6 +92,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 .btn{width:100%;height:56px;border:0;border-radius:16px;background:var(--y);color:var(--ink);font:22px Jua,sans-serif;box-shadow:0 4px 0 #c79600;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c79600}
 .small{font-size:13px;opacity:.7;margin:10px 0 0;text-align:center}
+.small.cpy{font-size:11px;opacity:.55;margin-top:6px}
 .sc{overflow-x:auto;margin:0 0 12px}
 .sc table{border-collapse:collapse;width:100%;font:14px Jua,sans-serif;text-align:center}
 .sc th,.sc td{padding:6px 2px;border-bottom:1px solid #e4ebf3}
@@ -164,6 +173,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
   </ul></details>
   <button class="btn" id="go">시작하기</button>
   <p class="small">위쪽 화면을 좌우로 드래그하면 방향을 조정합니다. PC에서는 마우스로만 스윙하고 밸런스는 자동으로 처리됩니다.</p>
+  <p class="small cpy">© 2026 jekim-david · All rights reserved · 무단 복제·배포 금지</p>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -171,7 +181,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-114339';
+const BUILD='20261203-121114';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});

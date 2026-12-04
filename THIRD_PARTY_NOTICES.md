@@ -40,7 +40,7 @@ THE SOFTWARE.
 ## Poly Haven 사진 자료 (assets 폴더)
 - 용도: 하늘 배경과 조명, 잔디·모래 질감, 나뭇잎·솔잎·나무껍질 질감
 - 라이선스: CC0 1.0 (퍼블릭 도메인, 상업적 사용 가능, 출처 표시 의무 없음) — https://polyhaven.com/license
-- 원본: Kloofendal 48d Partly Cloudy (Pure Sky), Leafy Grass, Sand 01, Bark Brown 02, Tree Small 02(잎), Fir Tree 01(솔잎) — https://polyhaven.com
+- 원본: Kloofendal 48d Partly Cloudy (Pure Sky), Leafy Grass, Sand 01, Bark Brown 02, Tree Small 02(잎), Fir Tree 01(솔잎), Belfast Sunset (Pure Sky)(노을 하늘), Lichen Rock(바위) — https://polyhaven.com
 - 게임용으로 크기를 줄이고 잘라 다시 구성했습니다.
 
 ## MakeHuman 선수 모델 (assets/golfer_m.glb, golfer_f.glb)

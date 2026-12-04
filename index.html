@@ -178,12 +178,15 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="assets/lib/three.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>window.THREE&&!THREE.GLTFLoader&&document.write('<script src="assets/lib/GLTFLoader.js"><\/script>')</script>
+<script>if(!window.THREE||!THREE.GLTFLoader){window.__NO3D=1;addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('mcard')||document.body;m.innerHTML='<h2 style="margin:8px 0">3D 엔진을 불러오지 못했어요</h2><p style="margin:10px 0 16px">인터넷 연결을 확인하고 새로고침해 주세요.</p><button class="btn" onclick="location.reload()">새로고침</button>'})}</script>
 <script>
-{
+if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-230842';
+const BUILD='20261204-141828';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1015,6 +1018,11 @@ const nm=d=>({'-3':'알바트로스','-2':'이글','-1':'버디','0':'파','1':'
 const PCOL=['#ffd23f','#5ad1ff'];let PLY=[],cpi=0,first=0;
 const newStats=()=>({PERFECT:0,GREAT:0,GOOD:0,MISS:0});
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const RKEY='bg_round';
+function svRound(){if(MODE!=='round'||!PLY.length)return;try{saveP();localStorage.setItem(RKEY,JSON.stringify({v:1,ci:CI,hi,cpi,pl:PLY.map(p=>({nm:p.nm,f:p.f,scores:p.scores,stats:p.stats,ball:p.ball,prev:p.prev,strokes:p.strokes,done:p.done}))}))}catch(e){}}
+function clrRound(){try{localStorage.removeItem(RKEY)}catch(e){}}
+function ldRound(){try{const d=JSON.parse(localStorage.getItem(RKEY)||'null');return d&&d.v===1&&Array.isArray(d.pl)&&d.pl.length?d:null}catch(e){return null}}
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='aim')svRound()});
 function saveP(){const p=PLY[cpi];if(!p)return;p.ball={...ball};p.prev={...prev};p.strokes=strokes;p.scores=scores;p.stats=stats}
 function loadP(i){cpi=i;const p=PLY[i];ball={...p.ball};prev={...p.prev};strokes=p.strokes;scores=p.scores;stats=p.stats;gal=ghg=gExt=gRed=0;sway={x:0,z:0};if(!GF||fem!==p.f)setGolfer(p.f)}
 const relOf=sc=>{const t=sc.reduce((a,b)=>a+b,0)-HOLES.slice(0,sc.length).reduce((a,h)=>a+h.par,0);return t===0?'E':t>0?'+'+t:''+t};
@@ -1031,7 +1039,7 @@ function loadHole(i,title){
  wind={s:Math.round(Math.random()*14*(H.th.wind||1)),a:Math.random()*TAU};
  const xs=H.c.map(p=>p[0]),mx=(Math.min(...xs)+Math.max(...xs))/2,L=H.g[1];
  ov={p:V(mx,-L*.38,L*.72),l:V(mx,L*.55,0)};if(MODE==='round'){const cy=L*.5,a1=Math.atan2(-mx,-cy);ov.o={cx:mx,cy,r:160+L*.45,h:90+L*.35,a0:a1-TAU*.85,a1}}
- view=0;$('vbtn').textContent='시점 1';setupShot();
+ view=0;$('vbtn').textContent='시점 1';setupShot();if(!title)svRound();
  st=title?'title':'intro';introT=0;if(!title){if(ov.o){const o=ov.o;camP.copy(V(o.cx+Math.sin(o.a0)*o.r,o.cy+Math.cos(o.a0)*o.r,o.h));camL.copy(V(o.cx,o.cy,o.h-o.r*.26))}else{camP.copy(ov.p);camL.copy(ov.l)}holeBanner()}}
 function holeBanner(){if(MODE==='range')return banner('드라이빙 레인지','클럽을 고르면 맞는 거리 깃발로 조준돼요','#fff',2600);if(MODE==='appr')return banner('어프로치 연습','12~80m 랜덤 위치 · 핀에 붙여보세요','#fff',2600);banner(`HOLE ${hi+1}`,(hi===0?COURSES[CI].nm+' · ':'')+`${H.name} · PAR ${H.par} · ${M(H.len)}m`+(PLY.length>1?` · ${PLY[cpi].nm} 먼저`:''),'#fff',2300)}
 function setupShot(){
@@ -1314,15 +1322,15 @@ function afterRest(){
 function endTurn(done){
  if(!PLY.length){if(done)showCard(false);else{setupShot();st='aim'}return}
  PLY[cpi].done=done;saveP();let nx=-1;for(let k=1;k<=PLY.length;k++){const j=(cpi+k)%PLY.length;if(!PLY[j].done){nx=j;break}}
- if(nx<0){showCard(false);return}
+ if(nx<0){svRound();showCard(false);return}
  const swp=nx!==cpi;if(swp){loadP(nx);result=null;cupA=null}
- setupShot();st='aim';if(swp)turnBanner()}
+ setupShot();st='aim';if(swp)turnBanner();svRound()}
 function turnBanner(){const p=PLY[cpi];banner(p.nm+' 차례',(p.strokes+1)+'번째 샷 · 핀까지 '+M(dPin())+'m · '+LIE[lie].n,PCOL[cpi],1800)}
 
 /* ---------- score card ---------- */
 function showCard(fin){
  st='card';const ps=PLY.length?PLY:[{nm:'',scores,stats}],two=ps.length>1;
- const done=fin||ps.every(p=>p.scores.length>=HOLES.length);
+ const done=fin||ps.every(p=>p.scores.length>=HOLES.length);if(done&&PLY.length)clrRound();
  const row=p=>'<tr><th>'+(two?esc(p.nm):'타수')+'</th>'+HOLES.map((h,i)=>{const v=p.scores[i];const c=v==null?'':v<h.par?'u':v>h.par?'o':'';return'<td class="'+c+(i===hi?' now':'')+'">'+(v==null?'·':'<span>'+v+'</span>')+'</td>'}).join('')+'<th>'+p.scores.reduce((a,b)=>a+(b||0),0)+'</th></tr>';
  const res=p=>{const l=p.scores[hi];return l==null?'—':l===1?'홀인원':nm(l-H.par)};
  let sum;
@@ -1747,9 +1755,10 @@ function frame(now){
 /* ---------- boot ---------- */
 function applyQ(){R.setPixelRatio(Math.min(devicePixelRatio,Q.hi?1.75:1.25));R.shadowMap.enabled=Q.hi;sun.castShadow=Q.hi;Object.values(GFC).forEach(g=>g.blob.visible=!Q.hi);S.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)});try{localStorage.setItem('bg_q',Q.hi?'hi':'lo')}catch(e){}}
 function start(data){
- data=data||{};CI=clamp(data.ci|0,0,COURSES.length-1);const sCI=CI;setMode('round');
+ data=data||{};let LSR=null;if(!(Array.isArray(data.pl)&&data.pl.length)&&!(Array.isArray(data.scores)&&data.scores.length)){LSR=ldRound();if(LSR)data={ci:LSR.ci,pl:LSR.pl.map(p=>({nm:p.nm,f:p.f,scores:(p.scores||[]).slice(),stats:p.stats}))}}
+ CI=clamp(data.ci|0,0,COURSES.length-1);const sCI=CI;setMode('round');
  let saved=Array.isArray(data.pl)&&data.pl.length?data.pl:(Array.isArray(data.scores)&&data.scores.length?[{nm:'1P',f:data.fem?1:0,scores:data.scores,stats:data.stats}]:null);
- let h=0;if(saved){const m=Math.min(...saved.map(p=>(p.scores||[]).length));saved.forEach(p=>{p.scores=(p.scores||[]).slice(0,m);p.stats=p.stats||newStats()});if(m>=HOLES.length||m===0)saved=null;else h=m}
+ let h=0;if(saved){const m=Math.min(...saved.map(p=>(p.scores||[]).length));saved.forEach(p=>{p.scores=(p.scores||[]).slice(0,m);p.stats=p.stats||newStats()});const mid=LSR&&LSR.hi===m&&LSR.pl.some(p=>p.strokes>0||p.done);if(m>=HOLES.length||(m===0&&!mid)){saved=null;if(LSR&&m>=HOLES.length)clrRound()}else h=m}
  const fs=[saved?saved[0].f|0:0,saved&&saved[1]?saved[1].f|0:1];let np=saved?Math.min(2,saved.length):1;
  resize();setGolfer(fs[0]);loadHole(h,true);
  const seg=(el,fn)=>[...el.children].forEach(b=>b.classList.toggle('on',fn(b)));
@@ -1768,7 +1777,10 @@ function start(data){
  qs.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.q===1;[...qs.children].forEach(x=>x.classList.toggle('on',x===b));if(v===Q.hi)return;Q.hi=v;applyQ();resize();loadHole(hi,true)};
  $('go').onclick=()=>{au();const res=resumeOK(),nms=[$('n1').value.trim()||'1P',$('n2').value.trim()||'2P'];
   const NP=MODE==='round'?np:1;PRS={best:{},cnt:0,sum:0};$('xbtn').hidden=MODE==='round';PLY=Array.from({length:NP},(_,i)=>({nm:NP>1?nms[i]:'1P',f:fs[i],scores:res?saved[i].scores:[],stats:res?saved[i].stats:newStats(),ball:{x:0,y:0},prev:{x:0,y:0},strokes:0,done:false}));
-  oTagFor=-1;first=0;$('modal').hidden=true;$('hud').classList.remove('off');loadHole(res?h:0);resize()};
+  if(res&&LSR&&LSR.hi===h)PLY.forEach((p,i)=>{p.scores=(LSR.pl[i].scores||[]).slice()});
+  oTagFor=-1;first=0;$('modal').hidden=true;$('hud').classList.remove('off');if(!res&&MODE==='round')clrRound();loadHole(res?h:0);
+  if(res&&LSR&&LSR.hi===h){PLY.forEach((p,i)=>{const q=LSR.pl[i];p.ball={...q.ball};p.prev={...q.prev};p.strokes=q.strokes|0;p.done=!!q.done});loadP(clamp(LSR.cpi|0,0,PLY.length-1));setupShot();svRound()}
+  LSR=null;resize()};
  requestAnimationFrame(t=>{last=t;frame(t)})}
 try{window.claude?.hot?.snapshot(()=>({hi,ci:CI,pl:MODE==='round'?PLY.map(p=>({nm:p.nm,f:p.f,scores:p.scores,stats:p.stats})):[],scores:MODE==='round'?scores:[],stats,fem}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

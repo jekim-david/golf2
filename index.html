@@ -191,7 +191,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-013807';
+const BUILD='20261205-020556';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1010,11 +1010,26 @@ function mhShapeF(m){const p=m.geometry.attributes.position;if(!p||m.userData.sh
   if(y>.62&&y<.98){const wy=ex((y-.79)*(y-.79),.075);x*=1+.085*wy;if(z<.02)z=.02+(z-.02)*(1+.22*wy)}
   p.setXYZ(i,x,y,z)}
  p.needsUpdate=true;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}
+/* male figure: athletic build (broader shoulders, pecs, deltoids, biceps and forearms, trimmer waist) for body and outfit alike */
+function mhShapeM(m){const p=m.geometry.attributes.position;if(!p||m.userData.shaped)return;m.userData.shaped=1;const ex=(d,s_)=>Math.exp(-d/(2*s_*s_));
+ const seg=(x,y,z,A,B_,rMax,prof)=>{const sx=Math.sign(x)||1,ax=A[0]*sx,bx=B_[0]*sx,dx=bx-ax,dy=B_[1]-A[1],dz=B_[2]-A[2],L2=dx*dx+dy*dy+dz*dz,t=((x-ax)*dx+(y-A[1])*dy+(z-A[2])*dz)/L2;if(t<-.08||t>1.05)return null;
+  const cx_=ax+dx*t,cy=A[1]+dy*t,cz=A[2]+dz*t,rx=x-cx_,ry=y-cy,rz=z-cz,r=Math.hypot(rx,ry,rz);if(r>rMax)return null;const k=1+prof(t)*Math.min(1,(rMax-r)/.02);return[cx_+rx*k,cy+ry*k,cz+rz*k]};
+ const S=[.193,1.423,.017],E=[.363,1.23,.02],Hd=[.494,1.106,.205];
+ const up=t=>.2*Math.exp(-((t-.1)*(t-.1))/(2*.09*.09))+.24*Math.exp(-((t-.5)*(t-.5))/(2*.16*.16)),lo=t=>.15*Math.exp(-((t-.25)*(t-.25))/(2*.18*.18));
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=null;
+  if(Math.abs(x)>.14&&y>1.05){q=seg(x,y,z,S,E,.108,up)||seg(x,y,z,E,Hd,.078,lo);if(q){x=q[0];y=q[1];z=q[2]}}
+  if(!q&&Math.abs(x)<.26){
+   if(y>1.2&&y<1.47){const w=ex((y-1.36)*(y-1.36),.07);x*=1+.1*w}
+   if(y>.92&&y<1.2){const w=ex((y-1.06)*(y-1.06),.07);x*=1-.06*w;if(z>.05)z=.05+(z-.05)*(1-.2*w)}
+   if(z>.04&&y>1.18&&y<1.44){let w=0;for(const px of[-.075,.075])w=Math.max(w,ex((x-px)*(x-px)+(y-1.3)*(y-1.3),.06));z+=.024*w*Math.min(1,(z-.04)/.06)}
+   if(z<-.04&&y>1.2&&y<1.45){const w=ex((y-1.33)*(y-1.33),.07);z-=.01*w}}
+  p.setXYZ(i,x,y,z)}
+ p.needsUpdate=true;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}
 function mhSetup(f,sc){
  const B={},meshes=[];let eyes=null;
  sc.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){meshes.push(o);const a=/eyebrow|short0|ponytail|lash/i.test(o.name);const m=o.material;m.transparent=false;m.depthWrite=true;m.alphaTest=a?.5:0;if(!a){m.alphaMap=null}m.side=a?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true;
   o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;if(/low-poly/i.test(o.name))eyes=o}});
- if(f)meshes.forEach(o=>{if(o.isSkinnedMesh&&/^Human$|casualsuit/i.test(o.name))mhShapeF(o)});
+ meshes.forEach(o=>{if(o.isSkinnedMesh&&/^Human$|casualsuit/i.test(o.name))(f?mhShapeF:mhShapeM)(o)});
  sc.updateMatrixWorld(true);{const body=meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||meshes.find(o=>o.isSkinnedMesh);if(body)body.skeleton.pose();sc.updateMatrixWorld(true)}
  const wrap=new THREE.Group();wrap.rotation.y=Math.PI/2;wrap.add(sc);
  const rest=new Map();Object.values(B).forEach(b=>rest.set(b,b.quaternion.clone()));
@@ -1073,6 +1088,7 @@ function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
  /* keep the lead upper arm in front of the chest (no arm through the torso at the top): push the grip forward along the chest normal */
  {const fw=_w1.set(1,0,0).applyQuaternion(Q(g.chest)).clone(),C=mhRL(g,B.spine_03),hk=clamp((hand.y-(C.y-.22))/.15,0,1);M.dep=[];
   if(hk>0){/* lead shoulder protracts across the chest at the top */const cl=B.clavicle_l,Pc=mhRL(g,cl),S=mhRL(g,B.upperarm_l),c0=S.clone().sub(Pc).normalize(),c1=c0.clone().addScaledVector(fw,.6*hk).normalize(),a=c0.angleTo(c1),lim=.32;if(a>lim)c1.copy(c0).lerp(c1,lim/a).normalize();mhSetQ(g,cl,new THREE.Quaternion().setFromUnitVectors(c0,c1).multiply(Q(cl)))}
+  if(hk>0&&!g.f){const dl=new THREE.Vector3(0,-.05*hk,0);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}
   for(let it=0;it<5&&hk>0;it++){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),E=ik(S,W,M.la[0],M.la[1],PL),dep=S.clone().add(E).multiplyScalar(.5).sub(C).dot(fw),need=(MHK.cd-dep)*hk;M.dep.push(+dep.toFixed(3));if(need<=.004)break;
   const dl=fw.clone().multiplyScalar(need*2);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
  /* if the model's lead arm cannot reach the rig's grip (top of backswing / finish), slide the club (and trail hand) to the hand */
@@ -1517,7 +1533,7 @@ addEventListener('resize',resize);
 const cap=e=>{try{ctl.setPointerCapture(e.pointerId)}catch(_){}};
 ctl.addEventListener('pointerdown',e=>{au();const x=e.clientX,y=e.clientY;
  if(mini&&mini.rect&&(st==='aim'||st==='intro'||st==='rest')){const r=mini.rect;if(x>=r.x-4&&x<=r.x+r.w+4&&y>=r.y-4&&y<=r.y+r.h+24){openMap();return}}
- if(st==='intro'){introT=9;return}
+ if(st==='intro'){introT=ov&&ov.o&&introT<6.4?6.4:99;return}
  if(st==='intro'){introT=99;return}
  if(st==='bird'){if(!BIRD.map)birdMap();else postDone();return}
  if(st==='replay'){repEnd();return}
@@ -1823,10 +1839,12 @@ function birdMap(){if(!BIRD||BIRD.map)return;BIRD.map=true;BIRD.t=0;bMark.visibl
 function postDone(){if(!BIRD)return;BIRD=null;bMark.visible=false;MP.post=false;closeMap();afterRest()}
 function updBird(dt){if(!BIRD)return;BIRD.t+=dt;if(!BIRD.map){if(BIRD.t>2.4)birdMap()}else if(BIRD.t>3)postDone();
  if(bMark.visible){const p=V(ball.x,ball.y,gh(ball.x,ball.y)),d=cam.position.distanceTo(p);bMark.position.copy(p);bMark.scale.setScalar(d*.16)}}
-function camUpdate(dt){
+const IGL=4.8;function camUpdate(dt){
  let tp,tl,k=4;fovT=50;const dx=Math.sin(aim),dy=Math.cos(aim),rx=dy,ry=-dx,putt=isPutt(),gb=gh(ball.x,ball.y);
  if(st==='title'){titleA+=dt*.25;const gp=GF.root.position,a=.35*Math.sin(titleA);const fx=rx*Math.cos(a)-dx*Math.sin(a),fy=ry*Math.cos(a)-dy*Math.sin(a);
   tp=new THREE.Vector3(gp.x+fx*4.6,gp.y+1.55,gp.z-fy*4.6);tl=new THREE.Vector3(gp.x,gp.y+.15,gp.z);k=3}
+ else if(st==='intro'&&ov.o&&introT>=6.4&&GF){const gp=GF.root.position,u=clamp((introT-6.4)/IGL,0,1),e=u*u*(3-2*u),a0=Math.atan2(-dx,dy)+.35,a=a0+TAU*e,sn=Math.sin(Math.PI*e),R=5.2-1.1*sn;
+  tp=new THREE.Vector3(gp.x+Math.sin(a)*R,gp.y+1.3+.4*sn-.3*Math.sin(TAU*e*2)*sn,gp.z+Math.cos(a)*R);tl=new THREE.Vector3(gp.x+dx*.3,gp.y+1.15,gp.z-dy*.3);k=introT<7?3.2:14;fovT=46}
  else if(st==='intro'&&ov.o){const o=ov.o,f=clamp(introT/6,0,1),e=f*f*(3-2*f),a=o.a0+(o.a1-o.a0)*e;tp=V(o.cx+Math.sin(a)*o.r,o.cy+Math.cos(a)*o.r,o.h);tl=V(o.cx,o.cy,o.h-o.r*.26);k=5;fovT=72}
  else if(st==='bird'&&BIRD){tp=BIRD.p;tl=BIRD.l;k=2.2;fovT=50}
  else if(st==='replay'&&REP&&GF){const g=GF.root,f=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion),tg=new THREE.Vector3(0,0,-1).applyQuaternion(g.quaternion),u=clamp(REP.t/REP.end,0,1),a=(34+20*u)*D2R,d=5.4-.3*u;
@@ -1904,14 +1922,14 @@ let gHip=0;function animGolfer(dt){
  else if((st==='impact'||st==='fly')&&shot&&!putt){te=shot.ext;tr=shot.tempo==='over'?1:0}
  gExt+=(te-gExt)*(1-Math.exp(-dt*(st==='swing'?8:3)));gRed+=(tr-gRed)*(1-Math.exp(-dt*12));if(gRed<.01)gRed=0;
  tintGolfer(gRed);
- {const on=(st==='aim'||st==='title')&&!putt&&!ptr.bal,tg=on?Math.sin(T*2.6)*(.65+.35*Math.sin(T*.73)):0;gHip+=(tg-gHip)*(1-Math.exp(-dt*(on?6:10)))}
+ {const on=(st==='aim'||st==='title'||st==='intro')&&!putt&&!ptr.bal,tg=on?Math.sin(T*2.6)*(.65+.35*Math.sin(T*.73)):0;gHip+=(tg-gHip)*(1-Math.exp(-dt*(on?6:10)))}
  const idle=st==='title'||st==='aim'?Math.sin(T*1.7)*.04:0;
  const wag=st==='aim'&&!putt?Math.pow(Math.max(0,Math.sin(T*1.1)),6)*.35:0;
  poseGolfer(gal+idle+wag*.25,ghg+wag,sway,putt,Math.sin(T*2),gExt)}
 let last=performance.now(),T=0;
 function frame(now){
  let dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;warnT=Math.max(0,warnT-dt);needBal=Math.max(0,needBal-dt);
- if(st==='intro'){introT+=dt;if(introT>(ov&&ov.o?6.4:2.6))st='aim'}
+ if(st==='intro'){introT+=dt;if(introT>(ov&&ov.o?6.4+IGL:2.6))st='aim'}
  if(st==='swing'&&sw&&ptr.sw)updSwing(dt);
  if(st==='impact'){impT+=dt;if(impT>=.2)launch()}
  if(st==='fly'&&F){flyT+=dt;let sdt=dt*ff*(isPutt()||F.ph==='roll'||(F.ph==='air'&&F.vh<0)?.7:1);if(slowT>0){slowT-=dt;sdt*=.3}

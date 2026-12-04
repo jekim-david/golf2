@@ -82,7 +82,7 @@ body.rep #hud,body.rep #lm,body.rep #banner,body.rep #sab{visibility:hidden}
 .tag{margin:0 0 12px;font-size:15px;opacity:.8}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .seg button{height:48px;border:2px solid #dbe5f0;border-radius:14px;background:#f5f9fd;font:17px Jua,sans-serif;color:var(--ink);cursor:pointer}
-.orow{margin:-4px 0 10px}.orow .seg{margin-bottom:6px}.sws{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.sws button{width:30px;height:30px;border-radius:50%;border:2px solid #dbe5f0;cursor:pointer;padding:0}.sws button.on{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--y)}
+.orow{margin:-4px 0 10px}.orow .seg{margin-bottom:6px}.sws{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.sws button{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:2px solid #dbe5f0;cursor:pointer;padding:0}.sws button.on{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--y)}
 .seg button.on{border-color:var(--ink);background:#e8f3ff;box-shadow:inset 0 -3px 0 var(--y)}
 .seg.sm button{height:44px;font-size:15px}
 details{margin:4px 0 14px;background:#f3f8fc;border-radius:14px;padding:10px 14px}
@@ -193,7 +193,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-041642';
+const BUILD='20261205-041826';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});

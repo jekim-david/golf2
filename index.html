@@ -191,7 +191,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-023546';
+const BUILD='20261205-031251';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -967,20 +967,23 @@ function clubHead(){if(!GF)return;const A=AD[club];GF.heads.forEach((h,i)=>h.vis
 const REDC=new THREE.Color(0xff1e1e).convertSRGBToLinear();
 function tintGolfer(k){GF.mats.forEach(m=>{m.color.copy(m.userData.base).lerp(REDC,k*.6);m.emissive.setRGB(.35*k,0,0)})}
 const rotA=(v,a)=>v.clone().applyAxisAngle(NAX,a);
-let gLead=0;const ADP={tl:.08,dn:.02,arm:.955};
+let gLead=0,gPow=0;const PW={al:-1.8,hg:-.3,bend:-.45,look:.9,turn:.25,ad:[.15,.25,-.95],cu:.4,rk:.95};const ADP={tl:.08,dn:.02,arm:.955};
 const _cx=new THREE.Vector3(),_cz=new THREE.Vector3();
 function poseGolfer(al,hg,sway,putt,breath,ext){
  const g=GF,A=AD[club]||AD[3],fin=putt?0:clamp((-al-1.3)/1.1,0,1),kin=putt?0:clamp(al/2.2,0,1),pelY=(al>0?-.24*al:-.42*al)-gLead*.5-fin*.15,chY=(al>0?-.56*al:-.58*al)-gLead*.12;
  const tilt=(putt?.74:.64+ADP.tl)+A.dT-Math.max(0,-al-1)*.3-ext*.42;
  const shZ=al>0?.025*al:Math.max(-.13,al*.09);
  g.pel.position.set(-.03-(putt||g.f?0:.025)+sway.x*.07+ext*.08-fin*.02,.925-(putt?.03:ADP.dn+(g.f?0:.025))+breath*.004+ext*.07+fin*.03-gLead*.015,shZ-gLead*.07+sway.z*.07+gHip*.032);g.pel.rotation.set(sway.z*.25+gHip*.13,pelY+gHip*.06,-sway.x*.25);
- g.spine.position.copy(g.pel.position);g.spine.position.y+=.05;g.spine.position.z-=gHip*.026;g.spine.rotation.set(sway.z*.3-gHip*.05,0,-tilt-sway.x*.3);g.chest.rotation.set(0,chY,0);
- const look=al>-.6?1:clamp(1-(-al-.6)/1.2,0,1);g.head.rotation.set(0,-chY*.85*look,tilt*.55*look+(1-look)*.1);
+ g.spine.position.copy(g.pel.position);g.spine.position.y+=.05;g.spine.position.z-=gHip*.026;g.spine.rotation.set(sway.z*.3-gHip*.05+PW.bend*gPow,0,-tilt-sway.x*.3);g.chest.rotation.set(0,chY-PW.turn*.4*gPow,0);if(gPow)g.pel.rotation.y-=PW.turn*gPow;
+ const look=Math.max(al>-.6?1:clamp(1-(-al-.6)/1.2,0,1),PW.look*gPow);g.head.rotation.set(0,-chY*.85*look,tilt*.55*look+(1-look)*.1);
  g.root.updateMatrixWorld(true);
  if(g.pony){const hq=g.head.getWorldQuaternion(new THREE.Quaternion()),rq=g.root.getWorldQuaternion(new THREE.Quaternion()),yq=new THREE.Quaternion().setFromAxisAngle(UP,chY*.7);g.pony.quaternion.copy(hq.invert().multiply(rq).multiply(yq));g.pony.updateMatrixWorld(true)}
  const P=o=>g.root.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
  const sL=P(g.shL),sR=P(g.shR),hL=P(g.hipL),hR=P(g.hipR);
- const hand=rotA(H0,al).add(C0).sub(PIV).applyQuaternion(A.q).add(PIV),cd=rotA(A.cd0,al+hg).applyQuaternion(A.q);hand.y+=ext*.1;hand.x+=ext*.03;const hand2=hand.clone().addScaledVector(cd,.085);
+ const hand=rotA(H0,al).add(C0).sub(PIV).applyQuaternion(A.q).add(PIV),cd=rotA(A.cd0,al+hg).applyQuaternion(A.q);hand.y+=ext*.1;hand.x+=ext*.03;
+ if(gPow>0&&!putt){/* power extension: both arms straight down the target line and up, shaft carrying on past the hands */const sm=P(g.shL).add(P(g.shR)).multiplyScalar(.5),ad=new THREE.Vector3(...PW.ad).normalize(),rk=g.mh?(g.mh.la[0]+g.mh.la[1])*PW.rk:.55,ht=sm.addScaledVector(ad,rk);
+  hand.lerp(ht,gPow);cd.lerp(ad.clone().add(new THREE.Vector3(0,PW.cu,0)).normalize(),gPow).normalize()}
+ const hand2=hand.clone().addScaledVector(cd,.085);
  const eL=ik(sL,hand,.3,.28,PL),eR=ik(sR,hand2,.3,.28,PR);
  limbUpd(g.armL,sL,eL,hand,PL,g.armP,-.12,2);limbUpd(g.armR,sR,eR,hand2,PR,g.armP,-.12,2);
  limbUpd(g.slvL,sL,eL,hand,PL,g.slvP,-.12,g.slvU);limbUpd(g.slvR,sR,eR,hand2,PR,g.slvP,-.12,g.slvU);
@@ -988,9 +991,9 @@ function poseGolfer(al,hg,sway,putt,breath,ext){
  g.club.position.copy(hand).addScaledVector(cd,-.04);
  _cz.copy(NZ);_cz.applyAxisAngle(NAX,al+hg).applyQuaternion(A.q);_cz.addScaledVector(cd,-_cz.dot(cd)).normalize();_cx.crossVectors(cd,_cz);
  _m4.makeBasis(_cx,cd,_cz);g.club.quaternion.setFromRotationMatrix(_m4);
- const lift=putt?0:Math.max(al<-1?Math.min(.1,(-al-1)*.08):0,gLead*.02);
+ const lift=putt?0:Math.max(al<-1?Math.min(.1,(-al-1)*.08):0,gLead*.02,.085*gPow);
  const aL=new THREE.Vector3(0,.1,-A.st),aR=new THREE.Vector3(-lift*.5,.1+lift,A.st-fin*.03);
- const pL=PKL.clone().lerp(new THREE.Vector3(1,0,.55),kin).normalize(),pR=PKR.clone().lerp(new THREE.Vector3(.6,0,-1),Math.max(fin,gLead*.5)).normalize();
+ const pL=PKL.clone().lerp(new THREE.Vector3(1,0,.55),kin).normalize(),pR=PKR.clone().lerp(new THREE.Vector3(.6,0,-1),Math.max(fin,gLead*.5,gPow)).normalize();
  const kL=ik(hL,aL,.45,.44,pL),kR=ik(hR,aR,.45,.44,pR);
  limbUpd(g.legL,hL,kL,aL,pL,g.legP,-.12,2.06);limbUpd(g.legR,hR,kR,aR,pR,g.legP,-.12,2.06);
  if(g.shoL){limbUpd(g.shoL,hL,kL,aL,pL,g.legP,-.14,.32,.018);limbUpd(g.shoR,hR,kR,aR,pR,g.legP,-.14,.32,.018);
@@ -1094,6 +1097,8 @@ function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
   if(hk>0&&!g.f){const dl=new THREE.Vector3(0,-.025*hk,0);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}
   for(let it=0;it<5&&hk>0;it++){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),E=ik(S,W,M.la[0],M.la[1],PL),dep=S.clone().add(E).multiplyScalar(.5).sub(C).dot(fw),need=(MHK.cd-dep)*hk;M.dep.push(+dep.toFixed(3));if(need<=.004)break;
   const dl=fw.clone().multiplyScalar(need*2);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
+ if(gPow>0){for(let it=0;it<4;it++){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),f2=frame_(1),W2=hand2.clone().addScaledVector(f2.Y,-MHK.gy).addScaledVector(f2.Z,-MHK.gz),S2=mhRL(g,B.upperarm_r),d=Math.max(W.distanceTo(S),W2.distanceTo(S2)*.985),need=(reach*.975-d)*gPow;if(need<.004)break;
+  const o=S.clone().add(S2).multiplyScalar(.5),dir=hand.clone().sub(o).normalize(),dl=dir.multiplyScalar(need);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
  /* if the model's lead arm cannot reach the rig's grip (top of backswing / finish), slide the club (and trail hand) to the hand */
  {const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),d=W.distanceTo(S);
   if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
@@ -1129,7 +1134,7 @@ let MODE='round',CI=0,PRS={best:{},cnt:0,sum:0},RTF=[],RTS=[];
 function setMode(m){MODE=m;HOLES=m==='range'?[RANGE]:m==='appr'?[APPR]:COURSES[CI].h;PARS=HOLES.reduce((a,h)=>a+h.par,0)}
 let st='title',hi=0,scores=[],stats={PERFECT:0,GREAT:0,GOOD:0,MISS:0},strokes=0,ball={x:0,y:0},prev={x:0,y:0},pin={x:0,y:0},lie='tee',aim=0,club=0,wind={s:0,a:0},view=0;
 let REPD=null,REP=null,repSave=null;
-function repStart(){const lp=REPD.lp,DS=(.27-.11*lp)*2.4;REP={t:0,A0:.55,BS:1.05,PZ:.12,DS};REP.imp=REP.A0+REP.BS+REP.PZ+DS;REP.end=REP.imp+2.2;st='replay';
+function repStart(){const lp=REPD.lp,DS=(.27-.11*lp)*2.4;REP={t:0,A0:.55,BS:1.05,PZ:.12,DS};REP.imp=REP.A0+REP.BS+REP.PZ+DS;REP.end=REP.imp+2.7;st='replay';
  repSave={pr:R.getPixelRatio?R.getPixelRatio():Math.min(devicePixelRatio,Q.hi?1.75:1.25),tr:trail.visible,rib:rib.visible};trail.visible=false;rib.visible=false;DET.g.visible=false;document.body&&document.body.classList.add('rep');
  R.setPixelRatio(Math.min(devicePixelRatio||1,2.5));const c=sun.shadow.camera;c.left=-3.5;c.right=3.5;c.top=3.5;c.bottom=-3.5;c.updateProjectionMatrix();
  if(Q.hi){sun.shadow.mapSize.set(4096,4096);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}cam.fov=36;cam.updateProjectionMatrix()}
@@ -1850,10 +1855,10 @@ const IGL=4.8;function camUpdate(dt){
   tp=new THREE.Vector3(gp.x+Math.sin(a)*R,gp.y+1.3+.4*sn-.3*Math.sin(TAU*e*2)*sn,gp.z+Math.cos(a)*R);tl=new THREE.Vector3(gp.x+dx*.3,gp.y+1.15,gp.z-dy*.3);k=introT<7?3.2:14;fovT=46}
  else if(st==='intro'&&ov.o){const o=ov.o,f=clamp(introT/6,0,1),e=f*f*(3-2*f),a=o.a0+(o.a1-o.a0)*e;tp=V(o.cx+Math.sin(a)*o.r,o.cy+Math.cos(a)*o.r,o.h);tl=V(o.cx,o.cy,o.h-o.r*.26);k=5;fovT=72}
  else if(st==='bird'&&BIRD){tp=BIRD.p;tl=BIRD.l;k=2.2;fovT=50}
- else if(st==='replay'&&REP&&GF){const g=GF.root,f=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion),tg=new THREE.Vector3(0,0,-1).applyQuaternion(g.quaternion),u=clamp(REP.t/REP.end,0,1),a=(34+20*u)*D2R,d=5.4-.3*u;
+ else if(st==='replay'&&REP&&GF){const g=GF.root,f=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion),tg=new THREE.Vector3(0,0,-1).applyQuaternion(g.quaternion),u=clamp(REP.t/REP.end,0,1),xf=clamp((REP.t-REP.imp)/.45,0,1)*(1-clamp((REP.t-REP.imp-.75)/.9,0,1)),a=((34+20*u)*(1-xf)+6*xf)*D2R,d=5.4-.3*u+.6*xf;
   tp=g.position.clone().addScaledVector(f,Math.cos(a)*d).addScaledVector(tg,Math.sin(a)*d);tp.y=g.position.y+.95;tl=g.position.clone().addScaledVector(f,.55).addScaledVector(tg,.2);tl.y=g.position.y+.78;
-  {const x=REP.t-REP.imp;if(x>0&&REPD){const w=clamp((x-.25)/.9,0,1),we=w*w*(3-2*w),bp=repBall(x);tl.lerp(bp,we*.92);tp.y+=we*.9;tp.addScaledVector(tg,-we*1.2);
-   if(x<.22){const a=(1-x/.22)*.035;tp.x+=(Math.random()-.5)*a;tp.y+=(Math.random()-.5)*a;tp.z+=(Math.random()-.5)*a}fovT=38-12*we}else fovT=38}
+  {const x=REP.t-REP.imp;if(x>0&&REPD){const w=clamp((x-.75)/.9,0,1),we=w*w*(3-2*w),bp=repBall(x);tl.lerp(bp,we*.92);tp.y+=we*.9;tp.addScaledVector(tg,-we*1.2);
+   if(x<.22){const a=(1-x/.22)*.035;tp.x+=(Math.random()-.5)*a;tp.y+=(Math.random()-.5)*a;tp.z+=(Math.random()-.5)*a}fovT=(38+8*clamp(x/.4,0,1)*(1-we))-12*we}else fovT=38}
   k=REP.snap?60:60;REP.snap=1}
  else if(st==='intro'){tp=ov.p;tl=ov.l;k=introT>1.6?3:2}
  else if(F&&(st==='fly'||st==='rest')){const sx=fdir.y,sy=-fdir.x,dp=Math.hypot(F.x-pin.x,F.y-pin.y);
@@ -1908,15 +1913,16 @@ let gHip=0;function animGolfer(dt){
   else if(t<REP.A0+REP.BS){const k=(t-REP.A0)/REP.BS,e=k*k*(3-2*k);a=top*e;h=thT*Math.min(1,e*1.4)}
   else if(t<d0){a=top;h=thT;if(!REP.wh){REP.wh=1}}
   else if(t<REP.imp){const k=(t-d0)/REP.DS;if(REP.wh===1){REP.wh=2;try{whoosh(.35+.65*P)}catch(_){}}a=top*(1-k*k);h=thT*(k<.55?1:Math.max(0,1-(k-.55)/.45));gLead=Math.min(1,k*1.6)}
-  else{const k=Math.min(1,(t-REP.imp)/1.15),e=1-Math.pow(1-k,3);a=ft*e;h=-.9*e;gLead*=Math.exp(-dt*2.5);if(!REP.hit){REP.hit=1;try{hitSound(r.hd,r.g,'tee',P)}catch(_){}}}
-  gal=a;ghg=h;gExt=t>REP.imp-REP.DS*.4?r.ext*Math.min(1,(t-REP.imp+REP.DS*.4)/.35):0;gRed=0;tintGolfer(0);sway.x=sway.z=0;gHip=0;poseGolfer(gal,ghg,sway,false,Math.sin(T*2),gExt);return}
+  else{const k=Math.min(1,(t-REP.imp)/1.15),e=1-Math.pow(1-k,3);a=PW.al*e;h=PW.hg*e;gPow=Math.min(1,e*1.25);gLead*=Math.exp(-dt*2.5);if(!REP.hit){REP.hit=1;try{hitSound(r.hd,r.g,'tee',P)}catch(_){}}}
+  if(t<REP.imp)gPow=0;gal=a;ghg=h;gExt=t>REP.imp-REP.DS*.4?r.ext*Math.min(1,(t-REP.imp+REP.DS*.4)/.35):0;gRed=0;tintGolfer(0);sway.x=sway.z=0;gHip=0;poseGolfer(gal,ghg,sway,false,Math.sin(T*2),gExt);return}
  const putt=isPutt();let ta=0,th=0;
  if(st==='swing'&&sw){
   if(putt){ta=.42*sw.P;th=0}
   else{const top=1.15+.75*sw.P,q=sw.q;ta=q<=1?top*q:top+(q-1)*1.6;th=1.45*clamp(q*1.4,0,1)*(.55+.45*sw.P)}
   gal+=(ta-gal)*(1-Math.exp(-dt*18));ghg+=(th-ghg)*(1-Math.exp(-dt*18))}
  else if(st==='impact'){const k=Math.min(1,impT/.2);gal=galTop*(1-k*k);ghg=ghgTop*(k<.55?1:Math.max(0,1-(k-.55)/.45))}
- else{if(st==='fly'||st==='rest'){const P=shot?shot.P:1;ta=putt?-.42*P-.06:-(1.7+.9*P);th=putt?0:-.9}
+ else{let pt=0;if(st==='fly'||st==='rest'){const P=shot?shot.P:1;ta=putt?-.42*P-.06:-(1.7+.9*P);th=putt?0:-.9;if(!putt&&F&&F.tc&&shot&&shot.P>.45){ta=PW.al;th=PW.hg;pt=1}}
+  gPow+=(pt-gPow)*(1-Math.exp(-dt*(pt?6:4)));if(gPow<.005)gPow=0;
   const r=st==='fly'?7:5;gal+=(ta-gal)*(1-Math.exp(-dt*r));ghg+=(th-ghg)*(1-Math.exp(-dt*r));
   sway.x*=Math.exp(-dt*5);sway.z*=Math.exp(-dt*5)}
  {const tl_=st==='impact'&&!putt?1:0;gLead+=(tl_-gLead)*(1-Math.exp(-dt*(tl_?22:2.5)))}

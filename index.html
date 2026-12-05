@@ -193,7 +193,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-164051';
+const BUILD='20261205-231715';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -855,12 +855,12 @@ function limbUpd(m,A,B,C,pole,prof,u0,u1,dr){const S_=m.userData.S,R_=m.userData
  pa.needsUpdate=true;m.geometry.computeVertexNormals()}
 
 /* per-club set-up: length, how much the upper body bends, stance width; the shaft angle and the distance to the ball are solved so the head sits on the ground */
-const CLUBL=[1.08,1.03,.93,.905,.88,.87,.86,.84],CLDT=[-.15,-.11,-.04,0,.03,.05,.07,0],CLST=[.25,.24,.22,.21,.2,.19,.18,.17];
+const CLUBL=[1.08,1.03,.93,.905,.88,.87,.86,.72],CLHY=[0,0,0,0,0,0,0,.05],CLDT=[-.15,-.11,-.04,0,.03,.05,.07,0],CLST=[.25,.24,.22,.21,.2,.19,.18,.17];
 const PIV=new THREE.Vector3(-.03,.975,0),ZAX=new THREE.Vector3(0,0,1),NZ=new THREE.Vector3(0,0,-1),_m4=new THREE.Matrix4();
-const AD=CLUBL.map((L,i)=>{const dT=CLDT[i],q=new THREE.Quaternion().setFromAxisAngle(ZAX,-dT),h=C0.clone().add(H0).sub(PIV).applyQuaternion(q).add(PIV);
+const AD=CLUBL.map((L,i)=>{const dT=CLDT[i],q=new THREE.Quaternion().setFromAxisAngle(ZAX,-dT),h=C0.clone().add(H0).sub(PIV).applyQuaternion(q).add(PIV);h.y+=CLHY[i];
  const m=(.005-h.y)/(L-.04),R=Math.hypot(CD0.x,CD0.y),gm=Math.asin(Math.max(-1,Math.min(1,m/R)))-Math.atan2(CD0.y,CD0.x);
  const cd=CD0.clone().applyAxisAngle(ZAX,gm),e=h.clone().addScaledVector(cd,L-.04);
- return{L,dT,q,cd0:CD0.clone().applyAxisAngle(ZAX,gm+dT),D:e.x+.045,lie:Math.atan2(-cd.y,Math.hypot(cd.x,cd.z)),st:CLST[i]}});
+ return{L,dT,q,hy:CLHY[i],cd0:CD0.clone().applyAxisAngle(ZAX,gm+dT),D:e.x+.045,lie:Math.atan2(-cd.y,Math.hypot(cd.x,cd.z)),st:CLST[i]}});
 
 function shoeParts(accent,lace){
  const X0=-.095,LEN=.285,W=s=>.5*(.07+.034*_G(s-.7,.26)),E=(s,p)=>Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*s-1),p)));
@@ -1005,7 +1005,7 @@ let gLead=0,gPow=0;const PW={al:-1.8,hg:-.3,bend:.9,look:1,turn:.3,ct:.35,au:.3,
 const _cx=new THREE.Vector3(),_cz=new THREE.Vector3();
 function poseGolfer(al,hg,sway,putt,breath,ext){
  const g=GF,A=AD[club]||AD[3],fin=putt?0:clamp((-al-1.3)/1.1,0,1),kin=putt?0:clamp(al/2.2,0,1),pelY=(al>0?-.24*al:-.42*al)-gLead*.5-fin*.15,chY=(al>0?-.56*al:-.58*al)-gLead*.12;
- const tilt=(putt?.74:.64+ADP.tl)+A.dT-PW.up*gPow-Math.max(0,-al-1)*.3-ext*.42;
+ const tilt=(putt?.84:.64+ADP.tl)+A.dT-PW.up*gPow-Math.max(0,-al-1)*.3-ext*.42;
  const shZ=al>0?.025*al:Math.max(-.13,al*.09);
  g.pel.position.set(-.03-(putt||g.f?0:.025)+sway.x*.07+ext*.08-fin*.02,.925-(putt?.03:ADP.dn+(g.f?0:.025))+breath*.004+ext*.07+fin*.03-gLead*.015,(shZ-gLead*.07)*(1-gPow)+PW.pz*gPow+sway.z*.07+gHip*.032);g.pel.rotation.set(sway.z*.25+gHip*.13,pelY+gHip*.06,-sway.x*.25);
  g.spine.position.copy(g.pel.position);g.spine.position.y+=.05;g.spine.position.z-=gHip*.026;g.spine.rotation.set(sway.z*.3-gHip*.05+PW.bend*gPow,0,-tilt-sway.x*.3);g.chest.rotation.set(0,chY-PW.ct*gPow,0);if(gPow)g.pel.rotation.y-=PW.turn*gPow;
@@ -1014,7 +1014,7 @@ function poseGolfer(al,hg,sway,putt,breath,ext){
  if(g.pony){const hq=g.head.getWorldQuaternion(new THREE.Quaternion()),rq=g.root.getWorldQuaternion(new THREE.Quaternion()),yq=new THREE.Quaternion().setFromAxisAngle(UP,chY*.7);g.pony.quaternion.copy(hq.invert().multiply(rq).multiply(yq));g.pony.updateMatrixWorld(true)}
  const P=o=>g.root.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
  const sL=P(g.shL),sR=P(g.shR),hL=P(g.hipL),hR=P(g.hipR);
- const hand=rotA(H0,al).add(C0).sub(PIV).applyQuaternion(A.q).add(PIV),cd=rotA(A.cd0,al+hg).applyQuaternion(A.q);hand.y+=ext*.1;hand.x+=ext*.03;
+ const hand=rotA(H0,al).add(C0).sub(PIV).applyQuaternion(A.q).add(PIV),cd=rotA(A.cd0,al+hg).applyQuaternion(A.q);hand.y+=ext*.1+(A.hy||0);hand.x+=ext*.03;
  if(gPow>0&&!putt){/* power extension: both arms straight down the target line and up, shaft carrying on past the hands */const sm=P(g.shL).add(P(g.shR)).multiplyScalar(.5),ad=new THREE.Vector3(...PW.ad).normalize(),rk=g.mh?(g.mh.la[0]+g.mh.la[1])*PW.rk:.55,ht=sm.addScaledVector(ad,rk);
   hand.lerp(ht,gPow);cd.lerp(ad.clone().add(new THREE.Vector3(0,PW.cu,0)).normalize(),gPow).normalize()}
  const hand2=hand.clone().addScaledVector(cd,.085);
@@ -1126,7 +1126,7 @@ function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
  if(gPow>0){const H=mhRL(g,B.thigh_l),T=aL.clone();T.y=M.ank0+(aL.y-.1);const L=(M.ll[0]+M.ll[1])*PW.hl,hz=Math.hypot(H.x-T.x,H.z-T.z);if(L>hz){const dy=(T.y+Math.sqrt(L*L-hz*hz)-H.y)*gPow;if(dy>0){const wp=B.pelvis.getWorldPosition(new THREE.Vector3()),d0=g.root.localToWorld(new THREE.Vector3()),d1=g.root.localToWorld(new THREE.Vector3(0,dy,0));wp.add(d1.sub(d0));B.pelvis.position.copy(B.pelvis.parent.worldToLocal(wp));B.pelvis.updateMatrixWorld(true)}}}
  [[B.spine_01,.35],[B.spine_02,.7],[B.spine_03,1]].forEach(([b,t])=>mhSetQ(g,b,qp.clone().slerp(qc,t).multiply(R(b))));
  let qH=qh;if(look>0){const A=AD[club]||AD[3],hp=mhRL(g,B.head),fv=new THREE.Vector3(A.D,.03,0).sub(hp).normalize(),zv=new THREE.Vector3().crossVectors(fv,UP).normalize(),yv=new THREE.Vector3().crossVectors(zv,fv);
-  qH=qh.clone().slerp(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fv,yv,zv)),look*(.6+.35*gPow))}
+  qH=qh.clone().slerp(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fv,yv,zv)),look*(isPutt()?.9:.6+.35*gPow))}
  mhSetQ(g,B.neck_01,qc.clone().slerp(qH,.5).multiply(R(B.neck_01)));mhSetQ(g,B.head,qH.clone().multiply(R(B.head)));
  /* arms: wrists sit up the grip from the hand centres */
  if(ADP.solve&&pk_>=0&&!(M.adl||(M.adl={}))[pk_]&&Math.abs(gal)<.02&&Math.abs(ghg)<.02&&gExt<.01&&!gLead){const fn0=_cz.clone().addScaledVector(cd,-_cz.dot(cd)).normalize(),cb0=.7,sb0=Math.sqrt(1-cb0*cb0),Z0=fn0.clone().multiplyScalar(-1),X0=cd.clone().multiplyScalar(-1),Y0=new THREE.Vector3().crossVectors(Z0,X0).multiplyScalar(sb0).addScaledVector(cd,cb0).normalize();

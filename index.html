@@ -193,7 +193,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-041826';
+const BUILD='20261205-135915';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -785,12 +785,13 @@ function suitPrep(g){const M=g.mh;if(!M||M.suit)return M&&M.suit;const mesh=M.me
  const geo=mesh.geometry,uv=geo.attributes.uv,p=geo.attributes.position,n=p.count,bot=new Float32Array(n),yy=new Float32Array(n),fem_=g.f;
  const isBot=(u,v)=>fem_?(v>.44&&!(u>.745&&v<.905)):v>.44;
  for(let i=0;i<n;i++){bot[i]=uv&&isBot(uv.getX(i),uv.getY(i))&&p.getY(i)<(fem_?.92:1.02)?1:0;yy[i]=p.getY(i)}
+ const tk=new Float32Array(n);if(fem_)for(let i=0;i<n;i++)tk[i]=!bot[i]&&p.getY(i)<.975&&Math.abs(p.getX(i))<.24?1:0;geo.setAttribute('aTk',new THREE.BufferAttribute(tk,1));
  geo.setAttribute('aBot',new THREE.BufferAttribute(bot,1));geo.setAttribute('aY',new THREE.BufferAttribute(yy,1));
  {const ax=new Float32Array(n*2),bins={};for(let i=0;i<n;i++){if(!bot[i])continue;const k=(p.getX(i)<0?'r':'l')+Math.round(yy[i]/.02);const q=bins[k]||(bins[k]={x:0,z:0,c:0});q.x+=p.getX(i);q.z+=p.getZ(i);q.c++}
   for(let i=0;i<n;i++){const q=bins[(p.getX(i)<0?'r':'l')+Math.round(yy[i]/.02)];if(q){ax[i*2]=q.x/q.c;ax[i*2+1]=q.z/q.c}else{ax[i*2]=p.getX(i);ax[i*2+1]=p.getZ(i)}}geo.setAttribute('aAx',new THREE.BufferAttribute(ax,2))}
  const m=mesh.material,U={uCut:{value:-9},uHB:{value:0},uSkin:{value:new THREE.Color('#d39a76').convertSRGBToLinear()},uShr:{value:.8}};m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-  sh.vertexShader='attribute float aBot;attribute float aY;attribute vec2 aAx;uniform float uCut;uniform float uShr;varying float vBot;varying float vY;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBot=aBot;vY=aY;if(aBot>.5&&aY<uCut){transformed.xz=aAx+(transformed.xz-aAx)*uShr;}');
-  sh.fragmentShader='uniform float uCut;uniform float uHB;uniform vec3 uSkin;varying float vBot;varying float vY;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vBot>.5&&uHB>.5)discard;').replace('#include <map_fragment>','#include <map_fragment>\nif(vBot>.5&&vY<uCut)diffuseColor.rgb=uSkin;')};
+  sh.vertexShader='attribute float aBot;attribute float aY;attribute float aTk;attribute vec2 aAx;uniform float uCut;uniform float uShr;varying float vBot;varying float vY;varying float vTk;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBot=aBot;vY=aY;vTk=aTk;if(aBot>.5&&aY<uCut){transformed.xz=aAx+(transformed.xz-aAx)*uShr;}');
+  sh.fragmentShader='uniform float uCut;uniform float uHB;uniform vec3 uSkin;varying float vBot;varying float vY;varying float vTk;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uHB>.5&&(vBot>.5||vTk>.5))discard;').replace('#include <map_fragment>','#include <map_fragment>\nif(vBot>.5&&vY<uCut)diffuseColor.rgb=uSkin;')};
  m.customProgramCacheKey=()=>'suit'+fem_;m.needsUpdate=true;
  M.suit={mesh,U,map0:m.map,tex:{},isBot};if(fem_){const body=M.meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||mesh;M.suit.skirt=mkSkirt(M,body,mesh);
   if(body!==mesh){/* thigh tops tucked under the skirt are hidden so they never poke out */const bp=body.geometry.attributes.position,hy=new Float32Array(bp.count);for(let i=0;i<bp.count;i++)hy[i]=(bp.getY(i)>.68&&bp.getY(i)<.96&&Math.abs(bp.getX(i))<.26)?1:0;body.geometry.setAttribute('aHid',new THREE.BufferAttribute(hy,1));
@@ -803,18 +804,35 @@ function suitTex(g,c){const S_=g.mh.suit,k=TOPC[c]||TOPC[0];if(S_.tex[k])return 
  x.putImageData(d,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=S_.map0.flipY;t.encoding=S_.map0.encoding;t.wrapS=S_.map0.wrapS;t.wrapT=S_.map0.wrapT;t.anisotropy=4;return S_.tex[k]=t}
 /* short pleated skirt, skinned to the pelvis and thighs of the female model (bind space) */
 function mkSkirt(M,body,suit){const sk=body.skeleton,bi=n=>Math.max(0,sk.bones.indexOf(M.B[n])),iP=bi('pelvis'),iL=bi('thigh_l'),iR=bi('thigh_r'),iS=bi('spine_01');
- const sp=suit.geometry.attributes.position,NR=17,NS=72,yT=1.0,yHip=.79,yH=.6,L=(a,b,t)=>a+(b-a)*t;
- const ringAt=y=>{let cx=0,cz=0,c=0;for(let i=0;i<sp.count;i++){if(Math.abs(sp.getY(i)-y)<.012&&Math.abs(sp.getX(i))<.3){cx+=sp.getX(i);cz+=sp.getZ(i);c++}}cx/=c||1;cz/=c||1;const r=new Float32Array(NS);
-  for(let i=0;i<sp.count;i++){const yy=sp.getY(i);if(Math.abs(yy-y)>.012||Math.abs(sp.getX(i))>.3)continue;const dx=sp.getX(i)-cx,dz=sp.getZ(i)-cz,a=Math.atan2(dz,dx),j=((Math.round(a/(Math.PI*2)*NS)%NS)+NS)%NS;r[j]=Math.max(r[j],Math.hypot(dx,dz))}
-  for(let k=0;k<3;k++)for(let j=0;j<NS;j++)if(!r[j])r[j]=Math.max(r[(j+1)%NS],r[(j+NS-1)%NS]);const o=new Float32Array(NS);for(let j=0;j<NS;j++)o[j]=Math.max(r[j],(r[(j+1)%NS]+r[(j+NS-1)%NS]+r[(j+2)%NS]+r[(j+NS-2)%NS])/4);return{cx,cz,r:o}};
- const hip=ringAt(yHip),pos=[],idx=[],si=[],sw=[],rings=[];
+ const sp=suit.geometry.attributes.position,NR=22,NS=96,yT=.995,yHip=.8,yH=.615,L=(a,b,t)=>a+(b-a)*t,TW=Math.PI*2;
+ const cand=[];for(let i=0;i<sp.count;i++){const y=sp.getY(i);if(y>yH-.03&&y<yT+.04&&Math.abs(sp.getX(i))<.3)cand.push(i)}
+ const ringAt=y=>{let cx=0,cz=0,c=0;cand.forEach(i=>{if(Math.abs(sp.getY(i)-y)<.018){cx+=sp.getX(i);cz+=sp.getZ(i);c++}});cx/=c||1;cz/=c||1;const r=new Float32Array(NS);
+  cand.forEach(i=>{if(Math.abs(sp.getY(i)-y)>.018)return;const dx=sp.getX(i)-cx,dz=sp.getZ(i)-cz,j=((Math.round(Math.atan2(dz,dx)/TW*NS)%NS)+NS)%NS;r[j]=Math.max(r[j],Math.hypot(dx,dz))});
+  for(let k=0;k<6;k++)for(let j=0;j<NS;j++)if(!r[j])r[j]=Math.max(r[(j+1)%NS],r[(j+NS-1)%NS]);
+  let o=r;for(let k=0;k<3;k++){const q=new Float32Array(NS);for(let j=0;j<NS;j++){let m=0,sm=0;for(let d=-3;d<=3;d++){const v=o[(j+d+NS)%NS];sm+=v;m=Math.max(m,v)}q[j]=Math.max(sm/7,m-.006)}o=q}return{cx,cz,r:o}};
+ /* skin weights copied from the nearest outfit vertex so the waistband never slides through the shirt */
+ const ssi=suit.geometry.attributes.skinIndex,ssw=suit.geometry.attributes.skinWeight,sb=suit.skeleton.bones,mapB=k=>Math.max(0,sk.bones.indexOf(sb[k]));
+ const nearW=(x,y,z)=>{let bi_=-1,bd=1e9;cand.forEach(i=>{const d=(sp.getX(i)-x)**2+((sp.getY(i)-y)*1.6)**2+(sp.getZ(i)-z)**2;if(d<bd){bd=d;bi_=i}});const W={};for(let k=0;k<4;k++){const G_=['getX','getY','getZ','getW'][k],w=ssw[G_](bi_);if(w>0){const bb=mapB(ssi[G_](bi_));W[bb]=(W[bb]||0)+w}}return W};
+ const pushW=W=>{const e=Object.entries(W).sort((p,q)=>q[1]-p[1]).slice(0,4);let t=0;e.forEach(v=>t+=v[1]);while(e.length<4)e.push([iP,0]);si.push(...e.map(v=>+v[0]));sw.push(...e.map(v=>v[1]/(t||1)))};
+ const hip=ringAt(yHip),pos=[],idx=[],si=[],sw=[],rings=[],hipW=[];
  for(let i=0;i<=NR;i++){const t=i/NR,y=L(yT,yH,t);rings.push({y,R:y>=yHip?ringAt(y):null})}
- rings.forEach(({y,R})=>{const e=y<yHip?(yHip-y)/(yHip-yH):0;for(let j=0;j<=NS;j++){const jj=j%NS,th=jj/NS*Math.PI*2,base=R?R.r[jj]*(1.035+.06*clamp((.92-y)/.13,0,1))+.004:hip.r[jj]*1.095+.006,cx=R?R.cx:hip.cx,cz=R?R.cz:hip.cz;
-   const pl=1+.05*e*((th*12/Math.PI)%1),rr=(base+(.05+.02*Math.max(0,Math.sin(th)))*e)*pl,x=cx+Math.cos(th)*rr,z=cz+Math.sin(th)*rr;pos.push(x,y,z);
-   const wt=.85*Math.pow(e,.9),sl=clamp(.5+x/.1,0,1),ws=.95*clamp((y-.8)/.14,0,1);si.push(iP,iL,iR,iS);sw.push((1-wt)*(1-ws),wt*sl,wt*(1-sl),(1-wt)*ws)}});
+ /* radius table: vertically smoothed, never narrower than the ring above (clean A-line from the waist) */
+ const CX=rings.map(({R})=>R?[R.cx,R.cz]:[hip.cx,hip.cz]),RB=rings.map(({y,R})=>Float32Array.from({length:NS},(_,j)=>(R?R.r[j]:hip.r[j])*1.02+.007+(R?.004*clamp((y-.95)/.04,0,1):0)));
+ {/* fabric bridges from the waistband over the hips: smooth waist->hip curve instead of tracing every bump */const EN=new Float32Array(NS);rings.forEach(({y},i)=>{if(y<=.9&&y>=.8)for(let j=0;j<NS;j++){const th=j/NS*TW,sh=Math.cos(th)*(CX[i][0]-hip.cx)+Math.sin(th)*(CX[i][1]-hip.cz);EN[j]=Math.max(EN[j],RB[i][j]+sh)}});
+  rings.forEach(({y,R},i)=>{if(!R||i===0)return;const t=clamp((yT-y)/(yT-.84),0,1),k=t*(2-t)*.7+t*t*(3-2*t)*.3,q=1-k;CX[i]=[CX[0][0]*q+hip.cx*k,CX[0][1]*q+hip.cz*k];for(let j=0;j<NS;j++){const th=j/NS*TW,sw0=Math.cos(th)*(CX[0][0]-CX[i][0])+Math.sin(th)*(CX[0][1]-CX[i][1]);RB[i][j]=Math.max((RB[0][j]+sw0)*q+EN[j]*k,RB[i][j]*.97)}});
+  rings.forEach(({R},i)=>{if(!R){CX[i]=[hip.cx,hip.cz];RB[i]=Float32Array.from(EN)}})}
+ for(let k=0;k<5;k++)for(let i=1;i<NR;i++)if(rings[i].R)for(let j=0;j<NS;j++)RB[i][j]=Math.max(RB[i][j]-.002,(RB[i-1][j]+RB[i][j]+RB[i+1][j]+RB[i][(j+1)%NS]+RB[i][(j+NS-1)%NS])/5);
+ for(let i=1;i<=NR;i++){const dx=CX[i][0]-CX[i-1][0],dz=CX[i][1]-CX[i-1][1];for(let j=0;j<NS;j++){const th=j/NS*TW,sh=Math.cos(th)*dx+Math.sin(th)*dz;RB[i][j]=Math.max(RB[i][j],RB[i-1][j]-sh+.002)}}
+ rings.forEach(({y,R},ri)=>{const e=y<yHip?(yHip-y)/(yHip-yH):0,pz=clamp((.86-y)/(.86-yH),0,1);for(let j=0;j<=NS;j++){const jj=j%NS,th=jj/NS*TW,cx=CX[ri][0],cz=CX[ri][1];
+   const base=RB[ri][jj];
+   /* knife pleats: sharp fold every 1/24 turn, depth grows toward the hem */
+   const ph=(th*22/TW)%1,pl=(ph<.8?ph/.8:(1-ph)/.2)*.021*Math.pow(pz,.7);
+   const rr=base+(.018+.012*Math.max(0,Math.sin(th))+.006*Math.abs(Math.cos(th)))*Math.pow(e,1.1)+pl,x=cx+Math.cos(th)*rr,z=cz+Math.sin(th)*rr;pos.push(x,y,z);
+   if(R&&y>.9){const W=nearW(cx+Math.cos(th)*R.r[jj],y,cz+Math.sin(th)*R.r[jj]);if(Math.abs(y-yHip)<.02||(!hipW[jj]&&y<yHip+.03))hipW[jj]=W;pushW(W)}
+   else{const wt=.75*e*e*(3-2*e),sl=clamp(.5+x/.1,0,1),W={},H_=hipW[jj]||{[iP]:1};for(const k in H_)W[k]=H_[k]*(1-wt);W[iL]=(W[iL]||0)+wt*sl;W[iR]=(W[iR]||0)+wt*(1-sl);pushW(W)}}});
  for(let i=0;i<NR;i++)for(let j=0;j<NS;j++){const a=i*(NS+1)+j,b=a+NS+1;idx.push(a,b,a+1,a+1,b,b+1)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.setIndex(idx);geo.computeVertexNormals();
- const mat=new THREE.MeshStandardMaterial({color:0x22242c,roughness:.78,side:THREE.DoubleSide});const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;body.parent.add(m);m.bind(sk,body.bindMatrix);m.visible=false;return m}
+ const mat=new THREE.MeshStandardMaterial({color:0x22242c,roughness:.8,side:THREE.DoubleSide});const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;body.parent.add(m);m.bind(sk,body.bindMatrix);m.visible=false;return m}
 function dressG(g,o){if(!g)return;g.outfit=o;const M=g.mh;if(!M)return;const S_=suitPrep(g);if(!S_)return;o=o||{b:0,c:g.f?1:0};
  const m=S_.mesh.material,t=suitTex(g,o.c|0);if(m.map!==t){m.map=t;m.needsUpdate=true}
  if(g.f){S_.U.uHB.value=o.b===1?1:0;S_.U.uCut.value=-9;if(S_.skirt)S_.skirt.visible=o.b===1}else{S_.U.uHB.value=0;S_.U.uCut.value=o.b===1?.56:-9}}

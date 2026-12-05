@@ -194,7 +194,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261206-004848';
+const BUILD='20261206-013928';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1456,8 +1456,8 @@ function flightPlan(carry,launchDeg,startOffDeg,side){const th=Math.max(4,launch
 const SVC=new Map();function solveVc(c,th,l){const k=(Math.round(c*4)/4)+'|'+th.toFixed(4)+'|'+l;let v=SVC.get(k);if(v==null){v=solveV(Math.round(c*4)/4,th,l);if(SVC.size>3000)SVC.clear();SVC.set(k,v)}return v}
 let PDC={k:''};
 function predShot(carry,shape){const c=CL[club],sp=SPIN||0,key=[club,Math.round(carry*4),Math.round(shape*40),aim.toFixed(4),ball.x.toFixed(2),ball.y.toFixed(2),wind.s,wind.a.toFixed(3),Math.round(sp*20)].join(',');if(PDC.k===key)return PDC.r;
- let lf=1,cf=1;if(sp<0)lf*=1-.06*sp;else if(sp>0){lf*=1-.08*sp;cf*=1-.02*sp}
- const cr=Math.max(.6,carry*cf),start=-shape*3,curve=shape*12*c.cv,A=aim+start*D2R,ux=Math.sin(A),uy=Math.cos(A),th=Math.max(4,c.l*lf)*D2R,lift=KL*(c.hd==='w'?1:1.15),v=solveVc(cr,th,lift);
+ let lf=1,cf=1;if(sp<0){lf*=1-.22*sp;cf*=1+.03*sp}else if(sp>0){lf*=1-.08*sp;cf*=1-.02*sp}
+ const cr=Math.max(.6,carry*cf),start=-shape*3,curve=shape*12*c.cv,A=aim+start*D2R,ux=Math.sin(A),uy=Math.cos(A),th=Math.max(4,c.l*lf)*D2R,lift=KL*(c.hd==='w'?1:1.15)*(1+.35*Math.max(0,-sp)),v=solveVc(cr,th,lift);
  const o={x:ball.x,y:ball.y,z:gh(ball.x,ball.y),vx:ux*v*Math.cos(th),vy:uy*v*Math.cos(th),vh:v*Math.sin(th),ax:Math.cos(A)*curve+Math.sin(wind.a)*wind.s*.25,ay:-Math.sin(A)*curve+Math.cos(wind.a)*wind.s*.25},pts=[{x:o.x,y:o.y,z:o.z}];
  for(let i=0;i<4000;i++){airStep(o,1/120,lift);if(i%2===1)pts.push({x:o.x,y:o.y,z:o.z});if(o.vh<0&&o.z<=gh(o.x,o.y))break}
  const land={x:o.x,y:o.y};const r={pts,land,dist:Math.hypot(o.x-ball.x,o.y-ball.y)};PDC={k:key,r};return r}
@@ -1481,10 +1481,10 @@ function updSwing(dt){
  sw.Ps+=(sw.P-sw.Ps)*(1-Math.exp(-dt*10));sw.el+=dt;
  /* longer club = wider roaming of the impact cursor (harder to centre) */
  const A=(.3+.7*sw.Ps)*(putt?1:(CLROAM[club]??.8));sw.sweet=clamp(.34*(1-.5*sw.P*sw.P)*c.a*L.a,.07,.45);if(!putt&&sw.q>1.1)sw.sweet*=.5;
- if(putt){sw.q=1;sw.s+=curSpeed(sw.Ps)*.85*dt;const pp=pathPos(sw.s,sw.f0);sw.cur={x:pp.x*A,y:pp.y*A};if(sw.P>.02)puttPreview(sw.P);return}
+ if(putt){sw.q=1;sw.cur={x:0,y:0};if(sw.P>.02)puttPreview(sw.P);return}
  /* left pad = swing speed (distance bonus, wider possible-impact band); right pad = swing size (power, the point sweeps heel<->toe faster). Release = impact. */
  let lp=0;if(ptr.bal)lp=clamp((ptr.bal.y-ptr.bal.sy)/pull,0,1);else if(sw.auto)lp=.8;
- sw.lp=lp;sw.q=clamp(sw.Ps*1.3,0,1);sw.wa=impactBand(lp);{const dP=Math.abs(sw.P-(sw.pP??sw.P))/Math.max(dt,1e-3);sw.pP=sw.P;if(sw.P>.05&&dP<.12)sw.hold=(sw.hold||0)+dt;else sw.hold=Math.max(0,(sw.hold||0)-dt*3)}sw.acc=1+Math.min(2.5,Math.pow(Math.max(0,sw.hold-.3),1.3)*1.5);sw.ph+=dt*(.5+1.3*sw.Ps)*sw.acc;
+ sw.lp=lp;sw.q=clamp(sw.Ps*1.3,0,1);sw.wa=impactBand(lp);{const dP=Math.abs(sw.P-(sw.pP??sw.P))/Math.max(dt,1e-3);sw.pP=sw.P;if(sw.P>.05&&dP<.12)sw.hold=(sw.hold||0)+dt;else sw.hold=Math.max(0,(sw.hold||0)-dt*3)}sw.acc=1+Math.min(2.5,Math.pow(Math.max(0,sw.hold-.3),1.3)*1.5);sw.ph+=dt*(.5+1.3*sw.Ps)*sw.acc*.5;
  const tri=1-4*Math.abs((sw.ph%1)-.5);
  sw.cur={x:sw.wa*tri,y:0};sw.eNow=0;sway={x:0,z:0};
  sw.land=previewDots(Math.max(.5,carry100()*sw.P*distMul(sw.lp)),sw.shape);sw.pc=Math.hypot(sw.land.x-ball.x,sw.land.y-ball.y)}
@@ -1524,9 +1524,9 @@ function launch(){
   if(vy>.25){if(hd==='w'){lf=1+.25*vy;cf=1-.04*vy;rf=1.2}else{lf=1+.3*vy;cf=1-.2*vy;rf=.6}}
   if(vy<-.25){const k=-vy;lf=1-.5*k;if(hd==='w'){cf=1-.3*k;rf=1.6}else{cf=1-.15*k;rf=1.9}}
   if(shot.ext>.4){cf*=1-.15*(shot.ext-.4);lf*=1-.3*(shot.ext-.4)}
-  {const sp_=shot.spin||0;if(sp_<0){rf*=1+.7*sp_;lf*=1-.06*sp_}else if(sp_>0){rf*=1+.7*sp_;lf*=1-.08*sp_;cf*=1-.02*sp_}}
+  {const sp_=shot.spin||0;if(sp_<0){rf*=Math.max(0,1+1.05*sp_);lf*=1-.22*sp_;cf*=1+.03*sp_}else if(sp_>0){rf*=1+.7*sp_;lf*=1-.08*sp_;cf*=1-.02*sp_}}
   let carry=c.c*P*(shot.dm||1)*ldist()*tm*(1-.3*em**1.2)*cf*(1-.1*b*b)*(g==='PERFECT'?1.03:1);carry=Math.max(carry,.6);
-  const th=Math.max(4,c.l*lf)*D2R,lift=KL*(hd==='w'?1:1.15),v=solveV(carry,th,lift);F.lift=lift;
+  const th=Math.max(4,c.l*lf)*D2R,lift=KL*(hd==='w'?1:1.15)*(1+.35*Math.max(0,-(shot.spin||0))),v=solveV(carry,th,lift);F.lift=lift;
   F.vx=ux*v*Math.cos(th);F.vy=uy*v*Math.cos(th);F.vh=v*Math.sin(th);
   const sd=curve+(b>.85?(Math.random()-.5)*14*c.cv:0);
   F.ax=Math.cos(A)*sd+Math.sin(wind.a)*wind.s*.25;F.ay=-Math.sin(A)*sd+Math.cos(wind.a)*wind.s*.25;
@@ -1538,7 +1538,7 @@ function launch(){
  buzz(g==='PERFECT'?[20,40,30]:25);
  const cc={PERFECT:'#ffd23f',GREAT:'#5ad1ff',GOOD:'#8ef07e',MISS:'#ff6b5e'}[g];
  if(!putt&&(g==='PERFECT'||g==='GREAT'))say('나이스 샷!',350);
- banner(g+(g==='PERFECT'?'!':''),shot.notes.join(' · ')||(putt?'좋은 스트로크':'깔끔한 임팩트'),cc,1400);
+ if(!putt)banner(g+(g==='PERFECT'?'!':''),shot.notes.join(' · ')||'깔끔한 임팩트',cc,1400);
  SPIN=0;spinUI();REPD={tee:MODE==='round'&&strokes===1&&!putt,P:shot.P,lp:lastShot&&lastShot.lp!=null?lastShot.lp:.5,ext:shot.ext||0,g:shot.g,x:prev.x,y:prev.y,v:{vx:F.vx,vy:F.vy,vh:F.vh},hd:c.hd,done:0};fdir={x:ux,y:uy};ff=1;flyT=0;trailN=0;st='fly';F.gc=nearG(prev.x,prev.y)?greenCam():null;F.apex=0;F.tc=!putt&&(lie==='tee'||CL[club].hd==='w');rib.visible=!putt;if(!putt)setAimLn();clearTimeout(lmT);hud();showLM()}
 const BNC={tee:{e:.4,k:.82},fairway:{e:.4,k:.82},fringe:{e:.34,k:.77},green:{e:.3,k:.74},rough:{e:.19,k:.58}};
 const PFN=70,pfG=new THREE.BufferGeometry(),pfP=new Float32Array(PFN*3),pfC=new Float32Array(PFN*3),pfV=[];pfG.setAttribute('position',new THREE.BufferAttribute(pfP,3));pfG.setAttribute('color',new THREE.BufferAttribute(pfC,3));
@@ -1562,10 +1562,11 @@ function land(){
  playBuf(l==='bunker'?'sand':'land',l==='green'?.35:l==='bunker'?.5:.45,l==='green'?1.2:1);
  if(!isPutt())puff(F.x,F.y,l,Math.abs(F.vh)/14);
  if(l==='bunker'){F.vx=F.vy=F.vh=0;F.h=0;F.ph='roll';return}
- const hs=Math.hypot(F.vx,F.vy)||1,vin=Math.abs(F.vh),S=BNC[l]||BNC.rough,ang=Math.atan2(vin,hs),e=S.e*(1.15-.6*Math.min(1,ang/(60*D2R)));
+ let hs=Math.hypot(F.vx,F.vy)||1,vin=Math.abs(F.vh),S=BNC[l]||BNC.rough,ang=Math.atan2(vin,hs),e=S.e*(1.15-.6*Math.min(1,ang/(60*D2R)));
  const ck=CL[club].k,wedge=ck==='SW'||ck==='PW'||ck==='9I';let Rt=Math.max(0,F.rollR*LIE[l].roll);F.back=0;
- const bsp=shot&&shot.spin<-.3&&CL[club].hd==='i';
- if((wedge||bsp)&&l==='green'&&!F.tree&&shot&&(shot.g==='PERFECT'||shot.g==='GREAT'||(bsp&&shot.g==='GOOD'))&&lie!=='rough'&&lie!=='bunker'){F.back=(ck==='SW'?1.6:ck==='PW'?1.1:wedge?.5:.35)*(.6+Math.random()*.6)*(bsp?1+.6*Math.min(1,-shot.spin):1);Rt=Math.min(Rt,.8)}
+ const bk=shot?Math.max(0,-(shot.spin||0)):0,bsp=bk>.3&&CL[club].hd!=='w';
+ if(bk>.15){const k=1-Math.min(1,bk*1.1);Rt*=k;e*=1-.3*bk}
+ if((wedge||bsp)&&(l==='green'||(bsp&&(l==='fringe'||l==='fairway')))&&!F.tree&&shot&&(shot.g==='PERFECT'||shot.g==='GREAT'||(bsp&&shot.g==='GOOD'))&&lie!=='rough'&&lie!=='bunker'){F.back=(ck==='SW'?1.6:ck==='PW'?1.2:wedge?.7:.5)*(.7+Math.random()*.5)*(1+1.5*Math.min(1,bk))*(l==='green'?1:.45);Rt=Math.min(Rt,bk>.3?0:.8)}
  /* flat-ground prediction of the hops: sum of hop times weighted by speed retention, then the roll */
  let vb=vin*e,kk=1,bT=0;while(vb>1.6){bT+=2*vb/G_*kk;kk*=S.k;vb*=e}
  const a_=kk*kk/(2*LIE[l].dec),v1=Rt<=0?0:a_>1e-6?(-bT+Math.sqrt(bT*bT+4*a_*Rt))/(2*a_):Rt/Math.max(.01,bT);
@@ -1583,7 +1584,7 @@ function simFly(dt){
    const l=lieAt(F.x,F.y);
    if(F.h>0||F.vh>0){F.vh-=G_*h;F.h+=F.vh*h;if(F.h<=0){F.h=0;const vi=-F.vh,S=BNC[l]||BNC.rough;
      if(F.bE&&vi>1.6&&l!=='bunker'&&l!=='water'){F.vh=vi*F.bE;F.vx*=S.k;F.vy*=S.k;const gx=(gh(F.x+.4,F.y)-gh(F.x-.4,F.y))/.8,gy=(gh(F.x,F.y+.4)-gh(F.x,F.y-.4))/.8;F.vx-=gx*vi*.35;F.vy-=gy*vi*.35;if(vi>3)playBuf('land',Math.min(.3,vi*.03),l==='green'?1.25:1.1);if(vi>2.2)puff(F.x,F.y,l,vi/12)}
-     else{F.vh=0;if(F.back>0){const sp=Math.hypot(F.vx,F.vy)||1,vb=Math.sqrt(2*LIE[l].dec*F.back);F.vx=-F.vx/sp*vb;F.vy=-F.vy/sp*vb;F.back=0}}}}
+     else{F.vh=0;if(F.back>0){const vb=Math.sqrt(2*LIE[l].dec*F.back);F.vx=-fdir.x*vb;F.vy=-fdir.y*vb;F.back=0}}}}
    if(l==='water'&&F.h===0){F.done='water';break}
    const sp=Math.hypot(F.vx,F.vy);if(sp>0&&F.h===0){let dec=LIE[l].dec;if(F.skid>0){dec=Math.max(dec,7);F.skid-=sp*h}dec*=1+.35*clamp(1-sp/.6,0,1);const k=Math.max(0,sp-dec*h)/sp;F.vx*=k;F.vy*=k}
    if(F.h===0&&l!=='bunker'){const g=slopeG(F.x,F.y),sf=slopeF(l);F.vx-=G_*sf*g[0]*h;F.vy-=G_*sf*g[1]*h}
@@ -1926,9 +1927,9 @@ function draw2d(){
    cx.globalAlpha=.6;[[-1,'드로','#8fe0ff'],[0,putt?'':'스트레이트','#ffffff'],[1,'페이드','#ffbe7a']].forEach(([k,l,c_])=>{if(putt&&k)return;const a=k*SHAPE_DEG*D2R,ex=s.sx+Math.sin(a)*pull,ey=s.sy+Math.cos(a)*pull;cx.strokeStyle=c_;cx.beginPath();cx.moveTo(s.sx,s.sy);cx.lineTo(ex,ey);cx.stroke();cx.save();cx.setLineDash([]);txt(l,clamp(ex,30,W-30),ey+14,13,c_);cx.restore()});
    cx.restore();{const dx=s.x-s.sx,dy=s.y-s.sy,d=Math.hypot(dx,dy),k=d>pull?pull/d:1,sh=sw.shape||0;
     pullTube(s.sx,s.sy,s.sx+dx*k,s.sy+dy*k,Math.round(sw.P*100),sw.P>.8,'스윙크기',Math.abs(sh)>.15?(sh<0?'rgba(120,215,255,.35)':'rgba(255,180,110,.35)'):null)}}}
- if(st==='swing'&&sw)drawFace(sw.cur,sw.sweet,sw.P,sw.f0,1,putt,CL[club].hd,sw.shape,sw.lp,putt?null:sw.wa);
+ if(st==='swing'&&sw&&!putt)drawFace(sw.cur,sw.sweet,sw.P,sw.f0,1,putt,CL[club].hd,sw.shape,sw.lp,putt?null:sw.wa);
  else if(st==='aim'&&!putt){const lp=lpNow();drawFace({x:0,y:0},sweetFor(.8),0,0,.92,false,CL[club].hd,0,lp,impactBand(lp),true)}
- else if(lastShot&&(st==='impact'||(st==='fly'&&flyT<(view?.35:1.1)))){const a=st==='impact'?1:1-flyT/(view?.35:1.1);drawFace(lastShot.cur,lastShot.sweet,lastShot.P,lastShot.f0,a,lastShot.putt,lastShot.hd,lastShot.shape,lastShot.lp??0,lastShot.putt?null:lastShot.wa);if(!lastShot.putt&&lastShot.bal)drawBal(a,lastShot.bal,lastShot.q,lastShot.lp??0)}}
+ else if(lastShot&&!lastShot.putt&&(st==='impact'||(st==='fly'&&flyT<(view?.35:1.1)))){const a=st==='impact'?1:1-flyT/(view?.35:1.1);drawFace(lastShot.cur,lastShot.sweet,lastShot.P,lastShot.f0,a,lastShot.putt,lastShot.hd,lastShot.shape,lastShot.lp??0,lastShot.putt?null:lastShot.wa);if(!lastShot.putt&&lastShot.bal)drawBal(a,lastShot.bal,lastShot.q,lastShot.lp??0)}}
 
 /* ---------- full course map (pinch / drag / tap-to-aim) ---------- */
 const MP={open:false,x:0,y:0,s:4,fit:4,dirty:true,hm:false,pts:new Map(),g:null,msg:''},mapc=$('mapc'),mc=mapc.getContext('2d');

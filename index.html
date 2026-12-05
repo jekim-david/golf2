@@ -193,7 +193,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-231715';
+const BUILD='20261205-235828';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -213,6 +213,8 @@ const CL=[
  {k:'PW',c:105,l:44,a:1.15,cv:.45,r:3,hd:'i'},
  {k:'SW',c:75,l:54,a:1.2,cv:.4,r:2,hd:'i'},
  {k:'PT',c:0,l:0,a:1.35,cv:0,r:0,hd:'p'}];
+const GSF=1.05,slopeF=l=>l==='green'?GSF:l==='fringe'?.8:.6,slopeG=(x,y)=>[(gh(x+.4,y)-gh(x-.4,y))/.8,(gh(x,y+.4)-gh(x,y-.4))/.8],
+ holdOK=(x,y,l)=>{if(l==='bunker')return true;const g=slopeG(x,y);return G_*slopeF(l)*Math.hypot(g[0],g[1])<LIE[l].dec*1.25};
 const LIE={
  tee:{n:'티',a:1.1,b:.85,d:1,dec:7,roll:1},
  fairway:{n:'페어웨이',a:1,b:1,d:1,dec:7,roll:1},
@@ -304,6 +306,7 @@ function grPoly(ex){const o=[];for(let i=0;i<96;i++){const t=i/96*TAU,r=gRt(t)+e
 /* terrain height (yards) — used by mesh AND ball physics */
 const SEA_Y=-1.2;
 function gh(x,y){const v=gh0(x,y);if(!H||!H.sea)return v;const u=H.sea.s*(x-H.sea.x),t1=sm(-45,-25,u);return t1>0?v*(1-t1)+(1.2-4.7*sm(-28,14,u))*t1:v}
+const GHF={on:0,k:.55};
 function gh0(x,y){
  if(!H||!H.bd)return 0;const B=H.bd,sd=H.sd;
  const edge=Math.min(sm(B.x0,B.x0+35,x),sm(B.x1,B.x1-35,x),sm(B.y0,B.y0+35,y),sm(B.y1,B.y1-35,y));
@@ -312,7 +315,8 @@ function gh0(x,y){
  const far=sm(hw+2,hw+40,d)*sm(H.gr+4,H.gr+22,dg)*sm(8,24,dt);
  let h=(Math.sin(x*.043+sd)*Math.cos(y*.037+sd*.7)*2.4+Math.sin(x*.105+y*.071+sd*2)*.9+Math.cos(x*.019-y*.023+sd)*1.6)*far*H.th.amp;
  h+=Math.sin(y*.017+sd)*.9+Math.sin(x*.027+y*.011+sd*.3)*.5;
- const pg=1-sm(H.gr+.5,H.gr+9,dg);if(pg>0){let u=.7-(H.sl[0]*(x-H.g[0])+H.sl[1]*(y-H.g[1]))*.045;for(const k of H.gb)u+=k[2]*Math.exp(-((x-k[0])**2+(y-k[1])**2)/(2*k[3]*k[3]));if(H.tier){const T_=H.tier;u+=T_[2]*sm(-2.5,2.5,(x-H.g[0])*T_[0]+(y-H.g[1])*T_[1]-T_[3])}h+=pg*u}
+ const pg=1-sm(H.gr+.5,H.gr+9,dg);if(pg>0){let u=.7-(H.sl[0]*(x-H.g[0])+H.sl[1]*(y-H.g[1]))*.045;for(const k of H.gb)u+=k[2]*Math.exp(-((x-k[0])**2+(y-k[1])**2)/(2*k[3]*k[3]));if(H.tier){const T_=H.tier;u+=T_[2]*sm(-2.5,2.5,(x-H.g[0])*T_[0]+(y-H.g[1])*T_[1]-T_[3])}h+=pg*u;
+  if(!GHF.on){const k_=H.sd+'|'+H.g+'|'+H.th.amp;if(H._hk!==k_){GHF.on=1;H._hc=gh0(H.g[0],H.g[1]);GHF.on=0;H._hk=k_}h-=pg*(1-GHF.k)*(h-H._hc)}}
  const tb=1-Math.max(sm(5,9,Math.abs(x)),sm(4,8,Math.abs(y)));h+=tb*.35;
  for(const b of H.b){const k=elK(x,y,b);if(k<1.4)h+=-.75*Math.max(0,1-k*k)+.22*Math.exp(-(((k-1.08)/.1)**2))}
  for(const w of H.wt){const k=elK(x,y,w);if(k<1.2)h-=1.6*(1-sm(.88,1.12,k))}
@@ -763,8 +767,8 @@ let dotMode=-1;function dotCols(p){const m=p?1:0;if(dotMode===m)return;dotMode=m
 let ppK=-1;
 function puttPreview(P){const k=Math.round(P*200)+aim*1e4;if(k===ppK&&dotP.length)return;ppK=k;
  const L=LIE[lie],d=puttR()*P,v=Math.sqrt(2*L.dec*d+2*(7-L.dec)*Math.min(.7,d)),o={x:ball.x,y:ball.y,vx:Math.sin(aim)*v,vy:Math.cos(aim)*v,skid:.7},pts=[{x:o.x,y:o.y}],h=1/90;
- for(let i=0;i<2400;i++){const l=lieAt(o.x,o.y),sp=Math.hypot(o.vx,o.vy);if(sp<.12||l==='water')break;let dec=LIE[l].dec;if(o.skid>0){dec=Math.max(dec,7);o.skid-=sp*h}if(sp<.6)dec*=1.35;const kk=Math.max(0,sp-dec*h)/sp;o.vx*=kk;o.vy*=kk;
-  if(l!=='bunker'){const gx=gh(o.x+.4,o.y)-gh(o.x-.4,o.y),gy=gh(o.x,o.y+.4)-gh(o.x,o.y-.4),sf=l==='green'?1.15:l==='fringe'?.8:.6;o.vx-=G_*sf*gx/.8*h;o.vy-=G_*sf*gy/.8*h}
+ for(let i=0;i<2400;i++){const l=lieAt(o.x,o.y),sp=Math.hypot(o.vx,o.vy);if((sp<.12&&holdOK(o.x,o.y,l))||l==='water')break;let dec=LIE[l].dec;if(o.skid>0){dec=Math.max(dec,7);o.skid-=sp*h}dec*=1+.35*clamp(1-sp/.6,0,1);const kk=Math.max(0,sp-dec*h)/sp;o.vx*=kk;o.vy*=kk;
+  if(l!=='bunker'){const g=slopeG(o.x,o.y),sf=slopeF(l);o.vx-=G_*sf*g[0]*h;o.vy-=G_*sf*g[1]*h}
   o.x+=o.vx*h;o.y+=o.vy*h;if(i%3===2)pts.push({x:o.x,y:o.y});if(Math.hypot(o.x-pin.x,o.y-pin.y)<.17&&sp<3.2)break}
  pts.push({x:o.x,y:o.y});const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));const tot=cum[cum.length-1]*.6;
  dotP.length=0;if(tot<.05)return;let j=1;for(let i=0;i<ND;i++){const s=tot*(i+1)/ND;while(j<cum.length-1&&cum[j]<s)j++;const a=pts[j-1],b=pts[j],u=clamp((s-cum[j-1])/Math.max(1e-6,cum[j]-cum[j-1]),0,1);dotP.push(VG(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,.05))}}
@@ -1478,12 +1482,12 @@ function simFly(dt){
      if(F.bE&&vi>1.6&&l!=='bunker'&&l!=='water'){F.vh=vi*F.bE;F.vx*=S.k;F.vy*=S.k;const gx=(gh(F.x+.4,F.y)-gh(F.x-.4,F.y))/.8,gy=(gh(F.x,F.y+.4)-gh(F.x,F.y-.4))/.8;F.vx-=gx*vi*.35;F.vy-=gy*vi*.35;if(vi>3)playBuf('land',Math.min(.3,vi*.03),l==='green'?1.25:1.1);if(vi>2.2)puff(F.x,F.y,l,vi/12)}
      else{F.vh=0;if(F.back>0){const sp=Math.hypot(F.vx,F.vy)||1,vb=Math.sqrt(2*LIE[l].dec*F.back);F.vx=-F.vx/sp*vb;F.vy=-F.vy/sp*vb;F.back=0}}}}
    if(l==='water'&&F.h===0){F.done='water';break}
-   const sp=Math.hypot(F.vx,F.vy);if(sp>0&&F.h===0){let dec=LIE[l].dec;if(F.skid>0){dec=Math.max(dec,7);F.skid-=sp*h}if(sp<.6)dec*=1.35;const k=Math.max(0,sp-dec*h)/sp;F.vx*=k;F.vy*=k}
-   if(F.h===0&&l!=='bunker'){const gx=gh(F.x+.4,F.y)-gh(F.x-.4,F.y),gy=gh(F.x,F.y+.4)-gh(F.x,F.y-.4);const sf=l==='green'?1.15:l==='fringe'?.8:.6;F.vx-=G_*sf*gx/.8*h;F.vy-=G_*sf*gy/.8*h}
+   const sp=Math.hypot(F.vx,F.vy);if(sp>0&&F.h===0){let dec=LIE[l].dec;if(F.skid>0){dec=Math.max(dec,7);F.skid-=sp*h}dec*=1+.35*clamp(1-sp/.6,0,1);const k=Math.max(0,sp-dec*h)/sp;F.vx*=k;F.vy*=k}
+   if(F.h===0&&l!=='bunker'){const g=slopeG(F.x,F.y),sf=slopeF(l);F.vx-=G_*sf*g[0]*h;F.vy-=G_*sf*g[1]*h}
    F.x+=F.vx*h;F.y+=F.vy*h;F.z=gh(F.x,F.y)+F.h;
    const dp=Math.hypot(F.x-pin.x,F.y-pin.y),s2=Math.hypot(F.vx,F.vy);
    if(dp<.17&&F.h<.2){if(s2<3.2){F.done='cup';break}else{const a=(Math.random()-.5)*.6,c=Math.cos(a),s=Math.sin(a);const vx=F.vx*c-F.vy*s;F.vy=(F.vx*s+F.vy*c)*.75;F.vx=vx*.75}}
-   if(s2<.12&&F.h===0&&F.vh===0){F.done='stop';break}}
+   if(s2<.12&&F.h===0&&F.vh===0&&holdOK(F.x,F.y,l)){F.done='stop';break}}
   if(F.t>30)F.done='stop';if(!F.done)trPush(pt_)}
  if(F.done)settle()}
 let cupA=null;

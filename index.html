@@ -193,7 +193,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-160038';
+const BUILD='20261205-162600';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -781,7 +781,7 @@ const TOPC=['#2f45c8','#eef1f5','#d63a3a','#1f9d55','#f2b632','#1d2a44','#ef7fb0
 let OUT=(()=>{try{const o=JSON.parse(localStorage.getItem('bg_out')||'null');if(Array.isArray(o)&&o.length===2)return o}catch(e){}return[{b:0,c:0},{b:0,c:1}]})();
 const svOut=()=>{try{localStorage.setItem('bg_out',JSON.stringify(OUT))}catch(e){}};
 /* suit prep: per-vertex top/bottom flag from the UV layout and bind-pose height, a shader hook to hide parts, recoloured top textures */
-function suitPrep(g){const M=g.mh;if(!M||M.suit)return M&&M.suit;const mesh=M.meshes.find(o=>o.isSkinnedMesh&&/casualsuit/i.test(o.name));if(!mesh)return null;
+const PANK=.075;function suitPrep(g){const M=g.mh;if(!M||M.suit)return M&&M.suit;const mesh=M.meshes.find(o=>o.isSkinnedMesh&&/casualsuit/i.test(o.name));if(!mesh)return null;
  const geo=mesh.geometry,uv=geo.attributes.uv,p=geo.attributes.position,n=p.count,bot=new Float32Array(n),yy=new Float32Array(n),fem_=g.f;
  const isBot=(u,v)=>fem_?(v>.44&&!(u>.745&&v<.905)):v>.44;
  for(let i=0;i<n;i++){bot[i]=uv&&isBot(uv.getX(i),uv.getY(i))&&p.getY(i)<(fem_?.92:1.02)?1:0;yy[i]=p.getY(i)}
@@ -789,85 +789,26 @@ function suitPrep(g){const M=g.mh;if(!M||M.suit)return M&&M.suit;const mesh=M.me
  geo.setAttribute('aBot',new THREE.BufferAttribute(bot,1));geo.setAttribute('aY',new THREE.BufferAttribute(yy,1));
  {const ax=new Float32Array(n*2),bins={};for(let i=0;i<n;i++){if(!bot[i])continue;const k=(p.getX(i)<0?'r':'l')+Math.round(yy[i]/.02);const q=bins[k]||(bins[k]={x:0,z:0,c:0});q.x+=p.getX(i);q.z+=p.getZ(i);q.c++}
   for(let i=0;i<n;i++){const q=bins[(p.getX(i)<0?'r':'l')+Math.round(yy[i]/.02)];if(q){ax[i*2]=q.x/q.c;ax[i*2+1]=q.z/q.c}else{ax[i*2]=p.getX(i);ax[i*2+1]=p.getZ(i)}}geo.setAttribute('aAx',new THREE.BufferAttribute(ax,2))}
- const m=mesh.material,U={uCut:{value:-9},uHB:{value:0},uSkin:{value:new THREE.Color('#d39a76').convertSRGBToLinear()},uShr:{value:.8}};m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+ const m=mesh.material,U={uCut:{value:-9},uHB:{value:0},uSkin:{value:new THREE.Color('#d39a76').convertSRGBToLinear()},uShr:{value:.8},uPants:{value:0},uPC:{value:new THREE.Color('#2a2d35').convertSRGBToLinear()}};m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
   sh.vertexShader='attribute float aBot;attribute float aY;attribute float aTk;attribute vec2 aAx;uniform float uCut;uniform float uShr;varying float vBot;varying float vY;varying float vTk;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBot=aBot;vY=aY;vTk=aTk;if(aBot>.5&&aY<uCut){transformed.xz=aAx+(transformed.xz-aAx)*uShr;}');
-  sh.fragmentShader='uniform float uCut;uniform float uHB;uniform vec3 uSkin;varying float vBot;varying float vY;varying float vTk;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uHB>.5&&(vBot>.5||vTk>.5))discard;').replace('#include <map_fragment>','#include <map_fragment>\nif(vBot>.5&&vY<uCut)diffuseColor.rgb=uSkin;')};
+  sh.fragmentShader='uniform float uPants;uniform vec3 uPC;uniform float uCut;uniform float uHB;uniform vec3 uSkin;varying float vBot;varying float vY;varying float vTk;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uHB>.5&&(vBot>.5||vTk>.5))discard;').replace('#include <map_fragment>','#include <map_fragment>\nif(vBot>.5&&vY<uCut)diffuseColor.rgb=uSkin;\nif(uPants>.5&&vY<.3&&vY>'+PANK.toFixed(3)+')diffuseColor.rgb=uPC;')};
  m.customProgramCacheKey=()=>'suit'+fem_;m.needsUpdate=true;
- M.suit={mesh,U,map0:m.map,tex:{},isBot};if(fem_){const body=M.meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||mesh;M.suit.skirt=mkSkirt(M,body,mesh);
-  if(body!==mesh){/* thigh tops tucked under the skirt are hidden so they never poke out */const bp=body.geometry.attributes.position,hy=new Float32Array(bp.count);for(let i=0;i<bp.count;i++)hy[i]=(bp.getY(i)>.68&&bp.getY(i)<.96&&Math.abs(bp.getX(i))<.26)?1:0;body.geometry.setAttribute('aHid',new THREE.BufferAttribute(hy,1));
-   const bm=body.material,ob=bm.onBeforeCompile;bm.onBeforeCompile=sh=>{if(ob)ob(sh);sh.uniforms.uHB=U.uHB;sh.vertexShader='attribute float aHid;varying float vHid;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHid=aHid;');
-    sh.fragmentShader='uniform float uHB;varying float vHid;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uHB>.5&&vHid>.5)discard;')};bm.customProgramCacheKey=()=>'bodyF';bm.needsUpdate=true}}return M.suit}
+ M.suit={mesh,U,map0:m.map,tex:{},isBot};if(fem_){const body=M.meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||mesh;
+  if(body!==mesh){const bp=body.geometry.attributes.position,lg=new Float32Array(bp.count);for(let i=0;i<bp.count;i++){const y=bp.getY(i);lg[i]=y<.86&&Math.abs(bp.getX(i))<.24?1:0}body.geometry.setAttribute('aLeg',new THREE.BufferAttribute(lg,1));
+   const bm=body.material,ob=bm.onBeforeCompile;bm.onBeforeCompile=sh=>{if(ob)ob(sh);sh.uniforms.uPants=U.uPants;sh.uniforms.uPC=U.uPC;sh.vertexShader='attribute float aLeg;uniform float uPants;varying float vLeg;varying float vLy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLeg=aLeg;vLy=position.y;if(uPants>.5&&aLeg>.5&&position.y>'+(PANK-.01).toFixed(3)+')transformed+=objectNormal*.006;');
+    sh.fragmentShader='uniform float uPants;uniform vec3 uPC;varying float vLeg;varying float vLy;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uPants>.5&&vLeg>.99&&vLy>'+PANK.toFixed(3)+')diffuseColor.rgb=uPC*(vLy<'+(PANK+.01).toFixed(3)+'?.75:1.0);')};bm.customProgramCacheKey=()=>'bodyP';bm.needsUpdate=true}
+  /* the socks belong to the shoe mesh: above the shoe line they become trouser legs */
+  const shoe=M.meshes.find(o=>o.isSkinnedMesh&&/shoes/i.test(o.name));if(shoe){const sm=shoe.material,os=sm.onBeforeCompile;sm.onBeforeCompile=sh=>{if(os)os(sh);sh.uniforms.uPants=U.uPants;sh.uniforms.uPC=U.uPC;
+   sh.vertexShader='uniform float uPants;varying float vSy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSy=position.y;if(uPants>.5&&position.y>'+(PANK+.01).toFixed(3)+')transformed+=objectNormal*.006;');
+   sh.fragmentShader='uniform float uPants;uniform vec3 uPC;varying float vSy;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uPants>.5&&vSy>'+PANK.toFixed(3)+')diffuseColor.rgb=uPC*(vSy<'+(PANK+.01).toFixed(3)+'?.75:1.0);')};sm.customProgramCacheKey=()=>'shoeP';sm.needsUpdate=true}}return M.suit}
 function suitTex(g,c){const S_=g.mh.suit,k=TOPC[c]||TOPC[0];if(S_.tex[k])return S_.tex[k];const img=S_.map0&&S_.map0.image;if(!img||!img.width)return S_.map0;
  const W_=img.width,H_=img.height,cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const x=cv.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,W_,H_),a=d.data,col=new THREE.Color(k),tr=col.r*255,tg=col.g*255,tb=col.b*255;
  let sum=0,cnt=0;for(let yy=0;yy<H_;yy+=4)for(let xx=0;xx<W_;xx+=4){if(S_.isBot(xx/W_,yy/H_))continue;const o=(yy*W_+xx)*4;sum+=(a[o]*.3+a[o+1]*.59+a[o+2]*.11);cnt++}const mean=Math.max(1,sum/Math.max(1,cnt));
  for(let yy=0;yy<H_;yy++){const v=yy/H_;for(let xx=0;xx<W_;xx++){if(S_.isBot(xx/W_,v))continue;const o=(yy*W_+xx)*4,l=Math.min(1.25,(a[o]*.3+a[o+1]*.59+a[o+2]*.11)/mean);a[o]=Math.min(255,tr*l);a[o+1]=Math.min(255,tg*l);a[o+2]=Math.min(255,tb*l)}}
  x.putImageData(d,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=S_.map0.flipY;t.encoding=S_.map0.encoding;t.wrapS=S_.map0.wrapS;t.wrapT=S_.map0.wrapT;t.anisotropy=4;return S_.tex[k]=t}
-/* short pleated skirt, skinned to the pelvis and thighs of the female model (bind space) */
-function mkSkirt(M,body,suit){const sk=body.skeleton,bi=n=>Math.max(0,sk.bones.indexOf(M.B[n])),iP=bi('pelvis'),iL=bi('thigh_l'),iR=bi('thigh_r'),iS=bi('spine_01');
- const sp=suit.geometry.attributes.position,NR=24,NS=96,yT=1.025,yHip=.8,yH=.62,L=(a,b,t)=>a+(b-a)*t,TW=Math.PI*2;
- const cand=[];for(let i=0;i<sp.count;i++){const y=sp.getY(i);if(y>yH-.03&&y<yT+.04&&Math.abs(sp.getX(i))<.3)cand.push(i)}
- const ringAt=(y,bw=.018)=>{let cx=0,cz=0,c=0;cand.forEach(i=>{if(Math.abs(sp.getY(i)-y)<bw){cx+=sp.getX(i);cz+=sp.getZ(i);c++}});cx/=c||1;cz/=c||1;const r=new Float32Array(NS);
-  cand.forEach(i=>{if(Math.abs(sp.getY(i)-y)>bw)return;const dx=sp.getX(i)-cx,dz=sp.getZ(i)-cz,j=((Math.round(Math.atan2(dz,dx)/TW*NS)%NS)+NS)%NS;r[j]=Math.max(r[j],Math.hypot(dx,dz))});
-  for(let k=0;k<6;k++)for(let j=0;j<NS;j++)if(!r[j])r[j]=Math.max(r[(j+1)%NS],r[(j+NS-1)%NS]);
-  let o=r;for(let k=0;k<3;k++){const q=new Float32Array(NS);for(let j=0;j<NS;j++){let m=0,sm=0;for(let d=-3;d<=3;d++){const v=o[(j+d+NS)%NS];sm+=v;m=Math.max(m,v)}q[j]=Math.max(sm/7,m-.006)}o=q}return{cx,cz,r:o}};
- /* skin weights copied from the nearest outfit vertex so the waistband never slides through the shirt */
- const ssi=suit.geometry.attributes.skinIndex,ssw=suit.geometry.attributes.skinWeight,sb=suit.skeleton.bones,mapB=k=>Math.max(0,sk.bones.indexOf(sb[k]));
- const nearW=(x,y,z)=>{let bi_=-1,bd=1e9;cand.forEach(i=>{const d=(sp.getX(i)-x)**2+((sp.getY(i)-y)*1.6)**2+(sp.getZ(i)-z)**2;if(d<bd){bd=d;bi_=i}});const W={};for(let k=0;k<4;k++){const G_=['getX','getY','getZ','getW'][k],w=ssw[G_](bi_);if(w>0){const bb=mapB(ssi[G_](bi_));W[bb]=(W[bb]||0)+w}}return W};
- const pushW=W=>{const e=Object.entries(W).sort((p,q)=>q[1]-p[1]).slice(0,4);let t=0;e.forEach(v=>t+=v[1]);while(e.length<4)e.push([iP,0]);si.push(...e.map(v=>+v[0]));sw.push(...e.map(v=>v[1]/(t||1)))};
- const hip=ringAt(yHip),pos=[],idx=[],si=[],sw=[],rings=[],hipW=[],aE=[],col=[];
- for(let i=0;i<=NR;i++){const t=i/NR,y=L(yT,yH,t);rings.push({y,R:y>=yHip?ringAt(y,y>yT-.03?.009:.018):null})}
- /* radius table: vertically smoothed, never narrower than the ring above (clean A-line from the waist) */
- const CX=rings.map(({R})=>R?[R.cx,R.cz]:[hip.cx,hip.cz]),RB=rings.map(({y,R})=>Float32Array.from({length:NS},(_,j)=>(m_=>(R?R.r[j]:hip.r[j])*(1+.02*m_)+.0025+.0045*m_)(clamp((yT-y)/.06,0,1))));
- let HMO=null;
- {/* fabric bridges from the waistband over the hips: smooth waist->hip curve instead of tracing every bump */const EN=new Float32Array(NS);rings.forEach(({y},i)=>{if(y<=.9&&y>=.8)for(let j=0;j<NS;j++){const th=j/NS*TW,sh=Math.cos(th)*(CX[i][0]-hip.cx)+Math.sin(th)*(CX[i][1]-hip.cz);EN[j]=Math.max(EN[j],RB[i][j]+sh)}});
-  rings.forEach(({y,R},i)=>{if(!R||i===0)return;const t=clamp((yT-y)/(yT-.82),0,1),k=Math.pow(t*t*(3-2*t),1.25),q=1-k;const Co=CX[i];CX[i]=[CX[0][0]*q+hip.cx*k,CX[0][1]*q+hip.cz*k];for(let j=0;j<NS;j++){const th=j/NS*TW,c_=Math.cos(th),s_=Math.sin(th),sw0=c_*(CX[0][0]-CX[i][0])+s_*(CX[0][1]-CX[i][1]),sn=c_*(CX[i][0]-Co[0])+s_*(CX[i][1]-Co[1]);RB[i][j]=Math.max((RB[0][j]+sw0)*q+EN[j]*k,RB[i][j]-sn)}});
-  const bp=body.geometry.attributes.position;let hx=0,hz=0,hc=0;const HM=new Float32Array(NS);for(let i=0;i<bp.count;i++){if(Math.abs(bp.getY(i)-yH)<.02&&Math.abs(bp.getX(i))<.3){hx+=bp.getX(i);hz+=bp.getZ(i);hc++}}
-  if(hc){hx/=hc;hz/=hc;for(let i=0;i<bp.count;i++){if(Math.abs(bp.getY(i)-yH)>.02||Math.abs(bp.getX(i))>.3)continue;const dx=bp.getX(i)-hx,dz=bp.getZ(i)-hz,j=((Math.round(Math.atan2(dz,dx)/TW*NS)%NS)+NS)%NS;HM[j]=Math.max(HM[j],Math.hypot(dx,dz))}
-   for(let k=0;k<8;k++)for(let j=0;j<NS;j++)if(!HM[j])HM[j]=Math.max(HM[(j+1)%NS],HM[(j+NS-1)%NS]);for(let k=0;k<4;k++){const q=Float32Array.from(HM);for(let j=0;j<NS;j++){let m=0;for(let d=-4;d<=4;d++)m=Math.max(m,q[(j+d+NS)%NS]);HM[j]=m}}}
-  HMO={hx,hz,HM,hc};
-  rings.forEach(({y,R},i)=>{if(R)return;const u=clamp((yHip-y)/(yHip-yH),0,1);CX[i]=[hip.cx*(1-u)+(hc?hx:hip.cx)*u,hip.cz*(1-u)+(hc?hz:hip.cz)*u];
-   RB[i]=Float32Array.from(EN,(v,j)=>{const th=j/NS*TW,sh=Math.cos(th)*(CX[i][0]-hip.cx)+Math.sin(th)*(CX[i][1]-hip.cz),hm=hc?Math.min(v-sh,HM[j]*1.05+.02):v-sh;const uu=Math.pow(u,1.7);return (v-sh)*(1-uu)+hm*uu})})}
- for(let k=0;k<5;k++)for(let i=1;i<NR;i++)if(rings[i].R)for(let j=0;j<NS;j++)RB[i][j]=Math.max(RB[i][j]-.002,(RB[i-1][j]+RB[i][j]+RB[i+1][j]+RB[i][(j+1)%NS]+RB[i][(j+NS-1)%NS])/5);
- for(let i=1;i<=NR;i++){if(!rings[i].R)break;const dx=CX[i][0]-CX[i-1][0],dz=CX[i][1]-CX[i-1][1];for(let j=0;j<NS;j++){const th=j/NS*TW,sh=Math.cos(th)*dx+Math.sin(th)*dz;RB[i][j]=Math.max(RB[i][j],RB[i-1][j]-sh)}}
- /* below the hips: start exactly from the last hip ring, round over the seat, taper to just outside the thighs */
- {let iL=0;rings.forEach((r,i)=>{if(r.R)iL=i});const {hx,hz,HM,hc}=HMO;const C0_=CX[iL];
-  for(let i=iL+1;i<=NR;i++){const u=clamp((rings[iL].y-rings[i].y)/(rings[iL].y-yH),0,1),uu=Math.pow(u,1.7);CX[i]=[C0_[0]*(1-u)+(hc?hx:C0_[0])*u,C0_[1]*(1-u)+(hc?hz:C0_[1])*u];
-   for(let j=0;j<NS;j++){const th=j/NS*TW,sh=Math.cos(th)*(CX[i][0]-C0_[0])+Math.sin(th)*(CX[i][1]-C0_[1]),v=RB[iL][j]-sh,hm=hc?Math.min(v,HM[j]*1.05+.022):v;RB[i][j]=v*(1-uu)+hm*uu}}}
- rings.forEach(({y,R},ri)=>{const e=y<yHip?(yHip-y)/(yHip-yH):0,pz=clamp((.86-y)/(.86-yH),0,1);for(let j=0;j<=NS;j++){const jj=j%NS,th=jj/NS*TW,cx=CX[ri][0],cz=CX[ri][1];
-   const base=RB[ri][jj];
-   /* knife pleats: sharp fold every 1/24 turn, depth grows toward the hem */
-   const ph=(th*22/TW)%1,pl=(ph<.8?ph/.8:(1-ph)/.2)*.021*Math.pow(pz,.7);
-   aE.push(Math.pow(clamp((.86-y)/(.86-yH),0,1),1.6));{const sh_=(ph<.8?.93+.07*ph/.8:.8+.13*(1-ph)/.2),c_=y>yT-.034?(y>yT-.005||Math.abs(y-(yT-.034))<.004?.6:.92):1-(1-sh_)*Math.pow(pz,.5);col.push(c_,c_,c_)}
-   const rr=base+(.012+.008*Math.max(0,Math.sin(th))+.006*Math.abs(Math.cos(th)))*Math.pow(e,1.1)+pl,x=cx+Math.cos(th)*rr,z=cz+Math.sin(th)*rr;pos.push(x,y,z);
-   if(R&&y>.9){const W=nearW(cx+Math.cos(th)*R.r[jj],y,cz+Math.sin(th)*R.r[jj]);if(Math.abs(y-yHip)<.02||(!hipW[jj]&&y<yHip+.03))hipW[jj]=W;pushW(W)}
-   else{const wt=.9*e*e*(3-2*e),sl=clamp(.5+x/.1,0,1),W={},H_=hipW[jj]||{[iP]:1};for(const k in H_)W[k]=H_[k]*(1-wt);W[iL]=(W[iL]||0)+wt*sl;W[iR]=(W[iR]||0)+wt*(1-sl);pushW(W)}}});
- for(let i=0;i<NR;i++)for(let j=0;j<NS;j++){const a=i*(NS+1)+j,b=a+NS+1;idx.push(a,b,a+1,a+1,b,b+1)}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.setAttribute('aE',new THREE.Float32BufferAttribute(aE,1));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
- const mat=new THREE.MeshStandardMaterial({color:0x22242c,roughness:.8,side:THREE.DoubleSide,vertexColors:true});
- /* secondary motion: hem lags behind the hips (spring), twists when the hips turn, pleats flutter */
- const SU={uSw:{value:new THREE.Vector3()},uTw:{value:0},uAx:{value:new THREE.Vector3(0,1,0)},uCn:{value:new THREE.Vector3()},uFl:{value:0},uT:{value:0},uGx:{value:new THREE.Vector3(1,0,0)},uGa:{value:0},uKa:{value:[new THREE.Vector3(),new THREE.Vector3()]},uKb:{value:[new THREE.Vector3(),new THREE.Vector3()]},uKr:{value:new THREE.Vector2(.1,.075)}};
- mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,SU);sh.vertexShader='attribute float aE;uniform vec3 uSw;uniform float uTw;uniform vec3 uAx;uniform vec3 uCn;uniform float uFl;uniform float uT;uniform vec3 uGx;uniform float uGa;uniform vec3 uKa[2];uniform vec3 uKb[2];uniform vec2 uKr;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n{vec3 d=transformed-uCn;float a=uGa*aE;float c=cos(a),s=sin(a);transformed=uCn+d*c+cross(uGx,d)*s+uGx*dot(uGx,d)*(1.0-c);}\n{vec3 d=transformed-uCn;float a=uTw*aE;float c=cos(a),s=sin(a);d=d*c+cross(uAx,d)*s+uAx*dot(uAx,d)*(1.0-c);vec3 rd=d-uAx*dot(uAx,d);float rl=max(length(rd),1e-4);float an=atan(rd.z,rd.x);transformed=uCn+d+uSw*aE+(rd/rl)*sin(uT*9.0+an*6.0)*.007*uFl*aE+uAx*length(uSw)*.35*aE;}\nif(aE>0.0){for(int i=0;i<2;i++){vec3 ab=uKb[i]-uKa[i];float t=clamp(dot(transformed-uKa[i],ab)/dot(ab,ab),0.0,1.0);vec3 q=uKa[i]+ab*t;float r=mix(uKr.x,uKr.y,t);vec3 v=transformed-q;float L=length(v);if(L<r)transformed=q+v/max(L,1e-4)*mix(L,r,min(1.0,aE*5.0));}}')};
- mat.customProgramCacheKey=()=>'skirt';const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;body.parent.add(m);m.bind(sk,body.bindMatrix);m.visible=false;m.userData={SU,pel:M.B.pelvis};return m}
-const _sq=new THREE.Quaternion(),_skM=new THREE.Matrix4();
-function skirtUpd(dt){const g=GF;if(!g||!g.mh||!g.mh.suit||!g.mh.suit.skirt)return;const m=g.mh.suit.skirt;if(!m.visible)return;const U=m.userData,S=U.st||(U.st={}),pel=U.pel;if(!pel||dt<=0)return;
- pel.updateWorldMatrix(true,false);const AP=new THREE.Vector3().setFromMatrixPosition(pel.matrixWorld);pel.getWorldQuaternion(_sq);const fx=new THREE.Vector3(1,0,0).applyQuaternion(_sq),yaw=Math.atan2(fx.z,fx.x);
- /* the hem hangs ~30cm under the hip joint: hip tilts swing it like a pendulum */if(!S.q0||!S.H||S.H.distanceTo(AP)>.6)S.q0=_sq.clone();const A=AP.clone().add(new THREE.Vector3(0,-.3,0).applyQuaternion(_sq.clone().multiply(S.q0.clone().invert())));
- if(!S.H||S.H.distanceTo(A)>.5){S.H=A.clone();S.Hv=new THREE.Vector3();S.A0=A.clone();S.y0=yaw;S.Y=yaw;S.Yv=0;S.yu=yaw;S.fl=0}
- let dy=yaw-S.y0;dy-=Math.round(dy/(Math.PI*2))*Math.PI*2;S.yu+=dy;S.y0=yaw;const Av=A.clone().sub(S.A0).divideScalar(dt),Yv=dy/dt;S.A0.copy(A);
- const k=38,c=2.4,n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const F_=A.clone().sub(S.H).multiplyScalar(k).add(Av.clone().sub(S.Hv).multiplyScalar(c));F_.y=0;S.Hv.addScaledVector(F_,h);S.H.addScaledVector(S.Hv,h);
-  S.Yv+=(k*.8*(S.yu-S.Y)+c*.9*(Yv-S.Yv))*h;S.Y+=S.Yv*h}
- const off=S.H.clone().sub(A);off.y=0;if(off.length()>.07)off.setLength(.07);S.H.copy(A).add(off);const tw0=clamp(S.Y-S.yu,-.4,.4);S.Y=S.yu+tw0;const sat=(v,G,M_)=>v*G/(1+Math.abs(v)*G/M_);{const l=off.length();if(l>1e-6)off.setLength(sat(l,3.5,.075))}/* address hip waggle: hem swishes behind the hips */const gv=S.gh==null?0:(gHip-S.gh)/dt/2.6;S.gh=gHip;S.gv=(S.gv||0)+(gv-(S.gv||0))*(1-Math.exp(-dt*5));
- const tw=sat(tw0,2.2,.42)-.11*S.gv;off.addScaledVector(new THREE.Vector3(0,0,-1).applyQuaternion(g.root.quaternion),-.025*S.gv);
- S.fl+=(Math.min(1,S.Hv.clone().sub(Av).length()*2.5+Math.abs(S.Yv-Yv)*.5+Math.abs(S.gv||0)*.45)-S.fl)*(1-Math.exp(-dt*6));
- m.updateWorldMatrix(true,false);_skM.copy(m.matrixWorld).invert();const R_=_skM.clone().setPosition(0,0,0);U.SU.uSw.value.copy(off).applyMatrix4(R_);
- U.SU.uAx.value.set(0,1,0).applyMatrix4(R_).normalize();U.SU.uCn.value.copy(AP).applyMatrix4(_skM);U.SU.uTw.value=-tw;
- {const B_=g.mh.B,sc=new THREE.Vector3().setFromMatrixScale(m.matrixWorld).x||1,P_=b=>{b.updateWorldMatrix(true,false);return new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(_skM)};
-  [['thigh_l','calf_l'],['thigh_r','calf_r']].forEach(([a,b],i)=>{if(B_[a]&&B_[b]){const a_=P_(B_[a]),b_=P_(B_[b]);U.SU.uKa.value[i].copy(a_).lerp(b_,.25);U.SU.uKb.value[i].copy(b_)}});U.SU.uKr.value.set(.105/sc,.088/sc)}
- {const sk_=m.skeleton,ix=sk_.bones.indexOf(pel);if(ix>=0){const ul=new THREE.Vector3(0,1,0).transformDirection(sk_.boneInverses[ix]),uw=ul.transformDirection(pel.matrixWorld),ax=new THREE.Vector3().crossVectors(uw,new THREE.Vector3(0,1,0)),sn=ax.length(),an=Math.atan2(sn,uw.y);
-  if(sn>1e-5){U.SU.uGx.value.copy(ax.divideScalar(sn)).applyMatrix4(R_).normalize();U.SU.uGa.value=an*.3}else U.SU.uGa.value=0}}U.SU.uFl.value=S.fl;U.SU.uT.value=T}
 function dressG(g,o){if(!g)return;g.outfit=o;const M=g.mh;if(!M)return;const S_=suitPrep(g);if(!S_)return;o=o||{b:0,c:g.f?1:0};
  const m=S_.mesh.material,t=suitTex(g,o.c|0);if(m.map!==t){m.map=t;m.needsUpdate=true}
- if(g.f){S_.U.uHB.value=o.b===1?1:0;S_.U.uCut.value=-9;if(S_.skirt)S_.skirt.visible=o.b===1}else{S_.U.uHB.value=0;S_.U.uCut.value=o.b===1?.56:-9}}
+ if(g.f){S_.U.uHB.value=0;S_.U.uCut.value=-9;S_.U.uPants.value=o.b===1?1:0}else{S_.U.uHB.value=0;S_.U.uCut.value=o.b===1?.56:-9}}
 const _G=(d,w)=>Math.exp(-(d*d)/(w*w)),_sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 function headGeo(f){const g=new THREE.SphereGeometry(1,72,54),p=g.attributes.position,cl=new Float32Array(p.count*3);
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),az=Math.abs(z),fr=x>0?1:0;let X=x,Y=y,Z=z;
@@ -2046,7 +1987,7 @@ function frame(now){
  if(st==='replay'&&REP){REP.t+=dt;if(REP.t>REP.end)repEnd()}
  if(st==='bird')updBird(dt);
  const putt=isPutt();
- animGolfer(dt);try{skirtUpd(dt)}catch(_){if(!window.__SE)console.error('skirtUpd '+_.stack);window.__SE=1};camUpdate(dt);SEAU.uT.value=T;surfUpd();if(GF){const gp=GF.root.position,cp=cam.position;GF.root.visible=!(F&&(st==='fly'||st==='rest')&&Math.hypot(cp.x-gp.x,cp.z-gp.z)<2.2&&cp.y-gp.y<1.2)}sky.position.copy(cam.position);
+ animGolfer(dt);camUpdate(dt);SEAU.uT.value=T;surfUpd();if(GF){const gp=GF.root.position,cp=cam.position;GF.root.visible=!(F&&(st==='fly'||st==='rest')&&Math.hypot(cp.x-gp.x,cp.z-gp.z)<2.2&&cp.y-gp.y<1.2)}sky.position.copy(cam.position);
  if(st==='rest'&&result==='cup')updCupDrop(dt);
  if(st==='rest'&&result==='ok'&&F){if(!DET.at||Math.hypot(DET.at.x-F.x,DET.at.y-F.y)>.05)detBuild(F.x,F.y);DET.t+=dt;DET.g.visible=true;{const q=Math.min(1,DET.t/.9);DET.g.scale.y=DET.at&&DET.at.l!=='bunker'?.1+.9*q*q*(3-2*q):1}}
  else{DET.g.visible=false;if(DET.at&&st!=='rest')detClear()}updSpark(dt);updPuff(dt);
@@ -2101,7 +2042,7 @@ function start(data){
  $('newg').onclick=()=>{saved=null;LSR=null;clrRound();h=0;loadHole(0,true);$('go').onclick()};
  if(saved){$('n1').value=saved[0].nm!=='1P'?saved[0].nm:'';if(saved[1])$('n2').value=saved[1].nm!=='2P'?saved[1].nm:''}
  seg($('gsel'),b=>+b.dataset.f===fs[0]);seg($('gsel2'),b=>+b.dataset.f===fs[1]);updNP();
- const outUI=i=>{const bs=$('bsel'+i),sw=$('sw'+i),lb=fs[i]?['반바지','짧은 치마']:['긴바지','반바지'];bs.innerHTML=lb.map((t,k)=>'<button data-b="'+k+'"'+(OUT[i].b===k?' class="on"':'')+'>'+t+'</button>').join('');
+ const outUI=i=>{const bs=$('bsel'+i),sw=$('sw'+i),lb=fs[i]?['반바지','긴바지']:['긴바지','반바지'];bs.innerHTML=lb.map((t,k)=>'<button data-b="'+k+'"'+(OUT[i].b===k?' class="on"':'')+'>'+t+'</button>').join('');
   sw.innerHTML=TOPC.map((c,k)=>'<button data-c="'+k+'" aria-label="상의 색 '+(k+1)+'" style="background:'+c+'"'+(OUT[i].c===k?' class="on"':'')+'></button>').join('')};
  const outSet=(i,o)=>{OUT[i]={...OUT[i],...o};svOut();outUI(i);setGolfer(fs[i]);dressG(GF,OUT[i])};
  [0,1].forEach(i=>{outUI(i);$('bsel'+i).onclick=e=>{const b=e.target.closest('button');if(b)outSet(i,{b:+b.dataset.b})};$('sw'+i).onclick=e=>{const b=e.target.closest('button');if(b)outSet(i,{c:+b.dataset.c})}});dressG(GF,OUT[0]);

@@ -193,7 +193,7 @@ summary{font:16px Jua,sans-serif;cursor:pointer}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261205-162600';
+const BUILD='20261205-164051';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -782,10 +782,10 @@ let OUT=(()=>{try{const o=JSON.parse(localStorage.getItem('bg_out')||'null');if(
 const svOut=()=>{try{localStorage.setItem('bg_out',JSON.stringify(OUT))}catch(e){}};
 /* suit prep: per-vertex top/bottom flag from the UV layout and bind-pose height, a shader hook to hide parts, recoloured top textures */
 const PANK=.075;function suitPrep(g){const M=g.mh;if(!M||M.suit)return M&&M.suit;const mesh=M.meshes.find(o=>o.isSkinnedMesh&&/casualsuit/i.test(o.name));if(!mesh)return null;
- const geo=mesh.geometry,uv=geo.attributes.uv,p=geo.attributes.position,n=p.count,bot=new Float32Array(n),yy=new Float32Array(n),fem_=g.f;
+ const geo=mesh.geometry,uv=geo.attributes.uv,p=geo.attributes.position,n=p.count,bot=new Float32Array(n),yy=new Float32Array(n),fem_=g.f,Y0=geo.userData.y0,gy=i=>Y0?Y0[i]:p.getY(i);
  const isBot=(u,v)=>fem_?(v>.44&&!(u>.745&&v<.905)):v>.44;
- for(let i=0;i<n;i++){bot[i]=uv&&isBot(uv.getX(i),uv.getY(i))&&p.getY(i)<(fem_?.92:1.02)?1:0;yy[i]=p.getY(i)}
- const tk=new Float32Array(n);if(fem_)for(let i=0;i<n;i++)tk[i]=!bot[i]&&p.getY(i)<1.012&&Math.abs(p.getX(i))<.24?1:0;geo.setAttribute('aTk',new THREE.BufferAttribute(tk,1));
+ for(let i=0;i<n;i++){bot[i]=uv&&isBot(uv.getX(i),uv.getY(i))&&gy(i)<(fem_?.92:1.02)?1:0;yy[i]=gy(i)}
+ const tk=new Float32Array(n);if(fem_)for(let i=0;i<n;i++)tk[i]=!bot[i]&&gy(i)<1.012&&Math.abs(p.getX(i))<.24?1:0;geo.setAttribute('aTk',new THREE.BufferAttribute(tk,1));
  geo.setAttribute('aBot',new THREE.BufferAttribute(bot,1));geo.setAttribute('aY',new THREE.BufferAttribute(yy,1));
  {const ax=new Float32Array(n*2),bins={};for(let i=0;i<n;i++){if(!bot[i])continue;const k=(p.getX(i)<0?'r':'l')+Math.round(yy[i]/.02);const q=bins[k]||(bins[k]={x:0,z:0,c:0});q.x+=p.getX(i);q.z+=p.getZ(i);q.c++}
   for(let i=0;i<n;i++){const q=bins[(p.getX(i)<0?'r':'l')+Math.round(yy[i]/.02)];if(q){ax[i*2]=q.x/q.c;ax[i*2+1]=q.z/q.c}else{ax[i*2]=p.getX(i);ax[i*2+1]=p.getZ(i)}}geo.setAttribute('aAx',new THREE.BufferAttribute(ax,2))}
@@ -794,7 +794,7 @@ const PANK=.075;function suitPrep(g){const M=g.mh;if(!M||M.suit)return M&&M.suit
   sh.fragmentShader='uniform float uPants;uniform vec3 uPC;uniform float uCut;uniform float uHB;uniform vec3 uSkin;varying float vBot;varying float vY;varying float vTk;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uHB>.5&&(vBot>.5||vTk>.5))discard;').replace('#include <map_fragment>','#include <map_fragment>\nif(vBot>.5&&vY<uCut)diffuseColor.rgb=uSkin;\nif(uPants>.5&&vY<.3&&vY>'+PANK.toFixed(3)+')diffuseColor.rgb=uPC;')};
  m.customProgramCacheKey=()=>'suit'+fem_;m.needsUpdate=true;
  M.suit={mesh,U,map0:m.map,tex:{},isBot};if(fem_){const body=M.meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||mesh;
-  if(body!==mesh){const bp=body.geometry.attributes.position,lg=new Float32Array(bp.count);for(let i=0;i<bp.count;i++){const y=bp.getY(i);lg[i]=y<.86&&Math.abs(bp.getX(i))<.24?1:0}body.geometry.setAttribute('aLeg',new THREE.BufferAttribute(lg,1));
+  if(body!==mesh){const bp=body.geometry.attributes.position,lg=new Float32Array(bp.count),BY=body.geometry.userData.y0;for(let i=0;i<bp.count;i++){const y=BY?BY[i]:bp.getY(i);lg[i]=y<.86&&Math.abs(bp.getX(i))<.24?1:0}body.geometry.setAttribute('aLeg',new THREE.BufferAttribute(lg,1));
    const bm=body.material,ob=bm.onBeforeCompile;bm.onBeforeCompile=sh=>{if(ob)ob(sh);sh.uniforms.uPants=U.uPants;sh.uniforms.uPC=U.uPC;sh.vertexShader='attribute float aLeg;uniform float uPants;varying float vLeg;varying float vLy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLeg=aLeg;vLy=position.y;if(uPants>.5&&aLeg>.5&&position.y>'+(PANK-.01).toFixed(3)+')transformed+=objectNormal*.006;');
     sh.fragmentShader='uniform float uPants;uniform vec3 uPC;varying float vLeg;varying float vLy;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uPants>.5&&vLeg>.99&&vLy>'+PANK.toFixed(3)+')diffuseColor.rgb=uPC*(vLy<'+(PANK+.01).toFixed(3)+'?.75:1.0);')};bm.customProgramCacheKey=()=>'bodyP';bm.needsUpdate=true}
   /* the socks belong to the shoe mesh: above the shoe line they become trouser legs */
@@ -1001,7 +1001,7 @@ function clubHead(){if(!GF)return;const A=AD[club];GF.heads.forEach((h,i)=>h.vis
 const REDC=new THREE.Color(0xff1e1e).convertSRGBToLinear();
 function tintGolfer(k){GF.mats.forEach(m=>{m.color.copy(m.userData.base).lerp(REDC,k*.6);m.emissive.setRGB(.35*k,0,0)})}
 const rotA=(v,a)=>v.clone().applyAxisAngle(NAX,a);
-let gLead=0,gPow=0;const PW={al:-1.8,hg:-.3,bend:1,look:1,turn:.3,ct:.35,au:.3,ad:[.2,.2,-.95],cu:.42,rk:.97,pz:-.19,hl:.995,up:.18};const ADP={tl:.08,dn:.02,arm:.955};
+let gLead=0,gPow=0;const PW={al:-1.8,hg:-.3,bend:.9,look:1,turn:.3,ct:.35,au:.3,ad:[.2,.2,-.95],cu:.42,rk:.97,pz:-.19,hl:.995,up:.18};const ADP={tl:.08,dn:.02,arm:.955};
 const _cx=new THREE.Vector3(),_cz=new THREE.Vector3();
 function poseGolfer(al,hg,sway,putt,breath,ext){
  const g=GF,A=AD[club]||AD[3],fin=putt?0:clamp((-al-1.3)/1.1,0,1),kin=putt?0:clamp(al/2.2,0,1),pelY=(al>0?-.24*al:-.42*al)-gLead*.5-fin*.15,chY=(al>0?-.56*al:-.58*al)-gLead*.12;
@@ -1045,6 +1045,7 @@ function mhShapeF(m){const p=m.geometry.attributes.position;if(!p||m.userData.sh
  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   if(z>.05&&y>1.02&&y<1.28){let w=0;for(const sx of[-.08,.08])w=Math.max(w,ex((x-sx)*(x-sx)+(y-1.15)*(y-1.15),.05));const fz=Math.min(1,(z-.05)/.06);z+=.024*w*fz;y+=.005*w*fz}
   if(y>.62&&y<.98){const wy=ex((y-.79)*(y-.79),.075);x*=1+.085*wy;if(z<.02)z=.02+(z-.02)*(1+.22*wy)}
+  if(y>.94&&y<1.2&&Math.abs(x)<.19){const w=ex((y-1.05)*(y-1.05),.045);x*=1-.075*w;if(z>.04)z=.04+(z-.04)*(1-.12*w)}
   p.setXYZ(i,x,y,z)}
  p.needsUpdate=true;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}
 /* male figure: athletic build (broader shoulders, pecs, deltoids, biceps and forearms, trimmer waist) for body and outfit alike */
@@ -1062,11 +1063,23 @@ function mhShapeM(m){const p=m.geometry.attributes.position;if(!p||m.userData.sh
    if(z<-.04&&y>1.2&&y<1.45){const w=ex((y-1.33)*(y-1.33),.07);z-=.01*w}}
   p.setXYZ(i,x,y,z)}
  p.needsUpdate=true;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}
+const FPROP={leg:.1,tor:.1};
+function mhRemapF(sc,meshes){const sk=meshes.filter(o=>o.isSkinnedMesh);if(!sk.length)return;sk[0].skeleton.pose();sc.updateMatrixWorld(true);
+ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},sf=y=>1+FPROP.leg*ss(.07,.13,y)*(1-ss(.8,.9,y))-FPROP.tor*ss(.93,1,y)*(1-ss(1.18,1.26,y));
+ const N=2400,dy=.001,T=new Float32Array(N+1);for(let i=1;i<=N;i++)T[i]=T[i-1]+sf((i-.5)*dy)*dy;
+ const F=y=>{if(y<=0)return y;const u=y/dy;if(u>=N)return T[N]+(y-N*dy);const i=Math.floor(u);return T[i]+(T[i+1]-T[i])*(u-i)},Dsh=F(1.4)-1.4,armRe=/clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky/i;
+ sk.forEach(o=>{const g=o.geometry,p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(g.userData.y0)return;const arm=o.skeleton.bones.map(b=>armRe.test(b.name)),y0=new Float32Array(p.count);
+  for(let i=0;i<p.count;i++){const y=p.getY(i);y0[i]=y;let wa=0;if(si&&sw)wa=(arm[si.getX(i)]?sw.getX(i):0)+(arm[si.getY(i)]?sw.getY(i):0)+(arm[si.getZ(i)]?sw.getZ(i):0)+(arm[si.getW(i)]?sw.getW(i):0);p.setY(i,y+(F(y)-y)*(1-wa)+Dsh*wa)}
+  g.userData.y0=y0;p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()});
+ const NW=new Map();sk.forEach(o=>o.skeleton.bones.forEach(b=>{if(NW.has(b))return;const P=new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);P.y=armRe.test(b.name)?P.y+Dsh:F(P.y);NW.set(b,P)}));
+ sc.traverse(b=>{const P=NW.get(b);if(!P||!b.parent)return;b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(P.clone()));b.updateMatrixWorld(true)});
+ sk.forEach(o=>o.skeleton.calculateInverses());sc.updateMatrixWorld(true)}
 function mhSetup(f,sc){
  const B={},meshes=[];let eyes=null;
  sc.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){meshes.push(o);const a=/eyebrow|short0|ponytail|lash/i.test(o.name);const m=o.material;m.transparent=false;m.depthWrite=true;m.alphaTest=a?.5:0;if(!a){m.alphaMap=null}m.side=a?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true;
   o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;if(/low-poly/i.test(o.name))eyes=o}});
  meshes.forEach(o=>{if(o.isSkinnedMesh&&/^Human$|casualsuit/i.test(o.name))(f?mhShapeF:mhShapeM)(o)});
+ if(f)try{mhRemapF(sc,meshes)}catch(e){console.warn('remap',e)}
  sc.updateMatrixWorld(true);{const body=meshes.find(o=>o.isSkinnedMesh&&o.name==="Human")||meshes.find(o=>o.isSkinnedMesh);if(body)body.skeleton.pose();sc.updateMatrixWorld(true)}
  const wrap=new THREE.Group();wrap.rotation.y=Math.PI/2;wrap.add(sc);
  const rest=new Map();Object.values(B).forEach(b=>rest.set(b,b.quaternion.clone()));

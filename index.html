@@ -140,7 +140,8 @@ body.land .hinf{white-space:nowrap;font-size:13px;margin:0;opacity:.85}
 body.land .mid{text-align:left;padding:0 8px}body.land .lie{margin:0;white-space:nowrap}body.land .cnm{margin:0}
 body.land .mid .clubs{margin:0 0 0 6px;padding:0;flex:1 1 auto;gap:5px}body.land .mid .club{height:36px;min-width:40px;background:#fff}body.land .mid .club.on{background:var(--y)}
 body.land .tot{color:#9be59b}body.land #vb2{margin:0}body.land #vb2 .vbtn{height:34px;background:#fff;color:var(--ink)}
-body.land .lm{bottom:auto;top:calc(100px + env(safe-area-inset-top,0px));left:calc(max(14px,env(safe-area-inset-left,0px)) + 2*clamp(38px,12vh,48px) + 44px);right:auto;width:184px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 4px;padding:8px 6px 6px;background:rgba(8,20,40,.66)}
+body.land .lm{top:calc(98px + env(safe-area-inset-top,0px));bottom:calc(62px + env(safe-area-inset-bottom,0px));left:max(8px,env(safe-area-inset-left,0px));right:auto;width:134px;grid-template-columns:1fr;align-content:space-evenly;gap:0;padding:4px 9px;background:rgba(8,20,40,.62)}
+body.land .lm div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;text-align:left;gap:4px}body.land .lm b{display:inline;font-size:14px}body.land .lm span{display:inline;font-size:10.5px}body.land .lm .lmx{display:none}
 body.land #banner{top:22%}
 #rot{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(12,40,80,.86);color:#fff;text-align:center;padding:20px}
 #rot b{display:block;font:26px/1.3 Jua,sans-serif;margin:10px 0 6px}#rot .ri{font-size:56px;display:inline-block;animation:rspin 1.8s ease-in-out infinite}@keyframes rspin{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
@@ -211,7 +212,7 @@ body.land #banner{top:22%}
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261206-143230';
+const BUILD='20261206-151932';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1646,13 +1647,13 @@ function settle(){
  if(MODE==='appr'){const pd=dPin()*.9144;PRS.cnt++;PRS.sum+=pd;banner('핀까지 '+pd.toFixed(1)+'m',(pd<1?'완벽해요!':pd<3?'아주 좋아요':pd<6?'좋아요':'다시 도전')+' · '+LIE[l].n+(F.carry!=null?' · 캐리 '+M(F.carry)+'m':''),pd<3?'#ffd23f':'#fff',2800);hud();return}
  if(!isPutt())banner(M(d)+'m',(F.carry!=null?`캐리 ${M(F.carry)}m · 런 ${M(Math.max(0,d-F.carry))}m · `:'')+LIE[l].n+(F.tree?' · 나무에 맞음':''),'#fff',3200)}
 let LM=null;
-function showLM(){const e=$('lm');if(!LM){e.hidden=true;return}const L=LM,dash='—',side=Math.abs(L.side)<.05?'0.0°':(L.side>0?'R ':'L ')+Math.abs(L.side).toFixed(1)+'°';
+function showLM(){const e=$('lm');if(!LM&&!(LAND&&!$('hud').classList.contains('off')&&PLY.length)){e.hidden=true;return}const L=LM||{ball:0,club:0,smash:0,launch:0,side:0,spin:0,carry:null,total:null,apex:null,land:null,emp:1},dash='—',side=Math.abs(L.side)<.05?'0.0°':(L.side>0?'R ':'L ')+Math.abs(L.side).toFixed(1)+'°';
  const cell=(v,u,lab,hl)=>`<div class="${hl?'hl':''}"><b>${v}<small>${u}</small></b><span>${lab}</span></div>`;
  e.innerHTML=(L.putt?[cell(L.ball.toFixed(1),'m/s','볼스피드',1),cell(L.launch.toFixed(1),'°','발사각'),cell(side,'','좌우 발사각'),cell(Math.round(L.spin),'rpm','회전'),cell(L.total!=null?Mf(L.total,1):dash,'m','굴러간 거리',1)]
-  :[cell(L.ball.toFixed(1),'m/s','볼스피드',1),cell(L.club.toFixed(1),'m/s','클럽스피드'),cell(L.smash.toFixed(2),'','스매시 팩터'),cell(L.launch.toFixed(1),'°','발사각'),cell(side,'','좌우 발사각'),
-   cell(Math.round(L.spin),'rpm','백스핀'),cell(L.carry!=null?M(L.carry):dash,'m','캐리',1),cell(L.total!=null?M(L.total):dash,'m','총거리',1),cell(L.apex!=null?L.apex.toFixed(1):dash,'m','최고 높이'),cell(L.land!=null?L.land.toFixed(0):dash,'°','낙하각')]).join('');
+  :[cell(L.emp?'—':L.ball.toFixed(1),'m/s','볼스피드',1),cell(L.emp?'—':L.club.toFixed(1),'m/s','클럽스피드'),cell(L.emp?'—':L.smash.toFixed(2),'','스매시 팩터'),cell(L.emp?'—':L.launch.toFixed(1),'°','발사각'),cell(L.emp?'—':side,'','좌우 발사각'),
+   cell(L.emp?'—':Math.round(L.spin),'rpm','백스핀'),cell(L.carry!=null?M(L.carry):dash,'m','캐리',1),cell(L.total!=null?M(L.total):dash,'m','총거리',1),cell(L.apex!=null?L.apex.toFixed(1):dash,'m','최고 높이'),cell(L.land!=null?L.land.toFixed(0):dash,'°','낙하각')]).join('');
  e.insertAdjacentHTML('beforeend','<button class="lmx" aria-label="닫기">✕</button>');e.hidden=false}
-$('lm').addEventListener('click',ev=>{if(ev.target.closest('.lmx')){$('lm').hidden=true;LM=null}});
+$('lm').addEventListener('click',ev=>{if(ev.target.closest('.lmx')&&!LAND){$('lm').hidden=true;LM=null}});
 $('lm').addEventListener('pointerdown',ev=>ev.stopPropagation());
 let lmT=0;
 function pracNext(){result=null;cupA=null;
@@ -1716,24 +1717,24 @@ function pullTube(sx,sy,ex,ey,pct,hot,lbl,tint){const dx=ex-sx,dy=ey-sy,d=Math.h
  txt(pct+'%',sx,sy+3,19,hot?'#ffd23f':'#fff');txt(lbl,sx,sy-R0-14,12,'#fff');
  circ(ex,ey,11,'#fff','#14305a',2);cx.restore()}
 let W=0,Hh=0,DPR=1,pull=150,py=0,pr=50,LP={x:0},RP={x:0},RC={x:0,y:0},ra=54,RB=60,RF0=26,FW=190,hudB=120;
-let LAND=false,ORI='auto',rotSkip=false;try{ORI=localStorage.getItem('bg_ori')||''}catch(_){}if(ORI!=='port'&&ORI!=='land')ORI=innerWidth>innerHeight*1.05?'land':'port';
+let LBH=52,LAND=false,ORI='auto',rotSkip=false;try{ORI=localStorage.getItem('bg_ori')||''}catch(_){}if(ORI!=='port'&&ORI!=='land')ORI=innerWidth>innerHeight*1.05?'land':'port';
 function oriLock(){try{const so=screen.orientation;const go=()=>so&&so.lock&&so.lock(ORI==='land'?'landscape':'portrait').catch(()=>{});if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen({navigationUI:'hide'}).then(go,go);else go()}catch(_){}}
 function rotUpd(){const want=ORI==='land'?W>Hh:W<=Hh;$('rot').hidden=want||rotSkip;$('rott').textContent=ORI==='land'?'폰을 가로로 돌려 주세요':'폰을 세로로 돌려 주세요'}
-{const _upm=cam.updateProjectionMatrix.bind(cam);cam.updateProjectionMatrix=function(){if(LAND){const f=this.fov;this.fov=2*Math.atan(1.35*Math.tan(f*Math.PI/360))*180/Math.PI;_upm();this.fov=f}else _upm()}}
+{const _upm=cam.updateProjectionMatrix.bind(cam);cam.updateProjectionMatrix=function(){if(LAND){const f=this.fov;this.fov=2*Math.atan(1.35*Math.tan(Math.min(80,f*1.1)*Math.PI/360))*180/Math.PI;_upm();this.fov=f}else _upm()}}
 function resize(){
- W=innerWidth;Hh=innerHeight;LAND=W>Hh*1.05;document.body.classList.toggle('land',LAND);hudB=LAND?8:($('hud').getBoundingClientRect().bottom||120);DPR=Math.min(devicePixelRatio||1,2);R.setSize(W,Hh,false);cam.aspect=W/Hh;if(LAND)cam.setViewOffset(W,Hh*1.35,0,Hh*.3,W,Hh);else cam.clearViewOffset();cam.updateProjectionMatrix();rotUpd();
+ W=innerWidth;Hh=innerHeight;LAND=W>Hh*1.05;document.body.classList.toggle('land',LAND);hudB=LAND?8:($('hud').getBoundingClientRect().bottom||120);DPR=Math.min(devicePixelRatio||1,2);R.setSize(W,Hh,false);if(LAND){cam.aspect=(W*1.12)/(Hh*1.35);cam.setViewOffset(W*1.12,Hh*1.35,W*.12,Hh*.3,W,Hh)}else{cam.aspect=W/Hh;cam.clearViewOffset()}cam.updateProjectionMatrix();rotUpd();
  ctl.width=W*DPR;ctl.height=Hh*DPR;pull=clamp(Hh*.19,105,190);pr=clamp(W*.12,40,56);const SB=$('sab').offsetHeight||0;py=Hh-pull-62-SB;
  LP={x:Math.min(W*.22,W/2-pr-30)};RP={x:Math.max(W*.78,W/2+pr+30)};ra=clamp(W*.13,42,60);RB=clamp(W*.15,48,72);RF0=clamp(RB*.42,20,30);FW=Math.min(W*.6,250);
  RC={x:W/2,y:Math.max(hudB+96+FW/2*.55,py-150)};
- if(LAND){const SB=$('sab').offsetHeight||0,bh=($('hud').offsetHeight||52)+SB*0;pr=clamp(Hh*.12,38,48);pull=clamp(Hh*.3,90,140);py=Hh-bh-pr-66;const sl=Math.max(14,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sl'))||0));LP={x:sl+pr+30};RP={x:W-sl-pr-30};ra=clamp(Hh*.12,40,52);RB=clamp(Hh*.14,44,62);RF0=clamp(RB*.42,20,28);FW=clamp(Hh*.4,130,165);RC={x:W*.655,y:Hh-bh-FW*.3-26};
-  const h_=$('hint').style;h_.top=(Hh-bh-30)+'px';h_.left='26%';h_.right='26%'}else{const h_=$('hint').style;h_.top=(py+pr+70)+'px';h_.left='';h_.right=''}MP.dirty=true}
+ if(LAND){const SB=$('sab').offsetHeight||0,bh=($('hud').offsetHeight||52)+SB*0;pr=clamp(Hh*.12,38,48);pull=clamp(Hh*.3,90,140);LBH=bh;py=Hh-bh-pr-66;const MWl=Math.round(clamp(Hh*.24,76,100));LP={x:8+134+16+pr};RP={x:W-12-MWl-18-pr};ra=clamp(Hh*.12,40,52);RB=clamp(Hh*.14,44,62);RF0=clamp(RB*.42,20,28);FW=clamp(Hh*.4,130,165);RC={x:W*.6,y:Hh-bh-FW*.3-26};
+  const h_=$('hint').style;h_.top=(Hh-bh-30)+'px';h_.left='26%';h_.right='26%'}else{const h_=$('hint').style;h_.top=(py+pr+70)+'px';h_.left='';h_.right=''}try{showLM()}catch(_){}MP.dirty=true}
 addEventListener('resize',resize);
 const cap=e=>{try{ctl.setPointerCapture(e.pointerId)}catch(_){}};
 ctl.addEventListener('pointerdown',e=>{au();const x=e.clientX,y=e.clientY;
  if(mini&&mini.rect&&(st==='aim'||st==='intro'||st==='rest')){const r=mini.rect;if(x>=r.x-4&&x<=r.x+r.w+4&&y>=r.y-4&&y<=r.y+r.h+24){openMap();return}}
  if(st==='intro'){introT=ov&&ov.o&&introT<6.4?6.4:99;return}
  if(st==='intro'){introT=99;return}
- if(st==='bird'){if(!BIRD.map)birdMap();else postDone();return}
+ if(st==='bird'){postDone();return}
  if(st==='replay'){repEnd();return}
  if(st==='fly'||st==='rest'){ff=4;return}
  if(st!=='aim'&&st!=='swing')return;
@@ -1803,7 +1804,7 @@ function drawFace(cur,sweet,P,f0,alpha,putt,hd,shape,lp=0,wa=null,prev=false){
  const {x,y}=RC;cx.save();cx.globalAlpha=alpha;
  const fd_=putt?{ws:1,hr:.26}:fdim(),w=FW/2*fd_.ws,h=w*(hd==='p'?.26:fd_.hr),sv=putt?0:(st==='aim'||st==='swing'?SPIN:(lastShot&&lastShot.spin)||0),y_=y-sv*h*.45;
  const MC=cx;cx=faceLayer();
- cx.save();cx.beginPath();cx.rect(0,hudB+90,W,Hh);cx.clip();hosel(x,y,w,h,hd);cx.restore();
+ if(!LAND){cx.save();cx.beginPath();cx.rect(0,hudB+90,W,Hh);cx.clip();hosel(x,y,w,h,hd);cx.restore()}
  cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=16;cx.shadowOffsetY=6;facePath(x,y,w,h,hd);cx.fillStyle='#222';cx.fill();cx.restore();
  cx.save();facePath(x,y,w,h,hd);cx.clip();
  if(hd==='w'){
@@ -1860,7 +1861,7 @@ function drawBal(alpha,bp,q,lp){
  pullTube(bp.sx,bp.sy,bp.sx,bp.sy+pull*lp,Math.round(lp*100),distMul(lp)>1,'스윙속도',null);cx.restore()}
 let PRC={k:''};
 function puttProf(ox,oy,len,cur,maxR,dp,sb,o){o=o||{};const grn=!o.loc,fm=o.f||(v=>Mf(v,1));
- const x0=14,y0=hudB+12,w=Math.max(120,LAND?Math.min(W*.62,W-Math.round(clamp(Hh*.22,70,96))-52):W-Math.round(clamp(W*.24,84,118))-52),py=y0+26,ph=28,N=Math.max(24,Math.round(w/2)),dx=Math.sin(aim),dy=Math.cos(aim);
+ const x0=14,y0=hudB+12,w=Math.max(120,LAND?W*.42:W-Math.round(clamp(W*.24,84,118))-52),py=y0+26,ph=28,N=Math.max(24,Math.round(w/2)),dx=Math.sin(aim),dy=Math.cos(aim);
  const key=ox.toFixed(2)+','+oy.toFixed(2)+','+len.toFixed(1)+','+aim.toFixed(4)+','+N;
  if(PRC.k!==key){const hs=[],z0=gh(ox,oy);let lo=1e9,hi_=-1e9;for(let i=0;i<=N;i++){const d=len*i/N,h=gh(ox+dx*d,oy+dy*d)-z0;hs.push(h);lo=Math.min(lo,h);hi_=Math.max(hi_,h)}PRC={k:key,hs,z0,lo,hi:hi_}}
  const {hs,z0,lo}=PRC,hi_=PRC.hi,zr=Math.max(hi_-lo,o.zmin||.12),mid=(hi_+lo)/2,X=d=>x0+w*clamp(d/len,0,1),Yh=h=>py+ph*.5-(h-mid)/zr*ph*.8,Yd=d=>Yh(hs[clamp(Math.round(d/len*N),0,N)]);
@@ -1901,7 +1902,7 @@ function blitWorld(img,ix0,iy1,is,vx0,vy1,vw,vh,dx,dy,dw,dh){let sx=(vx0-ix0)*is
  if(sx+sw>W_){const c=sx+sw-W_;ow-=c/sw*ow;sw-=c}if(sy+sh>H_){const c=sy+sh-H_;oh-=c/sh*oh;sh-=c}
  if(sw>1&&sh>1&&ow>1&&oh>1)cx.drawImage(img,sx,sy,sw,sh,ox,oy,ow,oh)}
 function drawMini(){
- if(!mini)return;const P=mini.P,MW=Math.round(LAND?clamp(Hh*.22,70,96):clamp(W*.24,84,118)),MH=Math.round(MW*1.6),x0=W-MW-12,y0=hudB+10;
+ if(!mini)return;const P=mini.P,MW=Math.round(LAND?clamp(Hh*.24,76,100):clamp(W*.24,84,118)),MH=Math.round(LAND?Math.max(MW*1.6,Hh-hudB-10-LBH-34):MW*1.6),x0=W-MW-12,y0=hudB+10;
  const fl=F&&st!=='aim',bx=fl?F.x:ball.x,by=fl?F.y:ball.y,onG=isPutt()&&(st==='aim'||st==='swing'||(st==='fly'&&F&&F.ph==='roll'));
  const d=Math.hypot(pin.x-bx,pin.y-by),ng=nearG(ball.x,ball.y),dg=Math.hypot(bx-H.g[0],by-H.g[1]);let span=ng?Math.max(H.gr*2.6,dg*2.2+6):onG?Math.max(14,d*1.9):Math.max(48,d*1.35),tx=ng?H.g[0]:(bx+pin.x)/2,ty=ng?H.g[1]:(by+pin.y)/2;
  const aimV=st==='aim'||st==='swing',crB=isPutt()?puttR():carry100(),adx=Math.sin(aim),ady=Math.cos(aim);
@@ -2035,7 +2036,7 @@ function birdStart(){const d=Math.hypot(ball.x-prev.x,ball.y-prev.y);if(bMark.ma
 function birdMap(){if(!BIRD||BIRD.map)return;BIRD.map=true;BIRD.t=0;bMark.visible=false;const dp=M(dPin()),d=M(Math.hypot(ball.x-prev.x,ball.y-prev.y));
  openMap();MP.post=true;MP.msg='이번 샷 <b>'+d+'m</b> · 홀까지 <b>'+dp+'m</b> 남았어요<br>화면을 탭하면 다음 샷';MP.dirty=true}
 function postDone(){if(!BIRD)return;BIRD=null;bMark.visible=false;MP.post=false;closeMap();afterRest()}
-function updBird(dt){if(!BIRD)return;BIRD.t+=dt;if(!BIRD.map){if(BIRD.t>2.4)birdMap()}else if(BIRD.t>3)postDone();
+function updBird(dt){if(!BIRD)return;BIRD.t+=dt;if(!BIRD.map){if(BIRD.t>2.4)postDone()}else if(BIRD.t>3)postDone();
  if(bMark.visible){const p=V(ball.x,ball.y,gh(ball.x,ball.y)),d=cam.position.distanceTo(p);bMark.position.copy(p);bMark.scale.setScalar(d*.16)}}
 const IGL=4.8;const _cv1=new THREE.Vector3(),_cv2=new THREE.Vector3();function camUpdate(dt){
  let tp,tl,k=4;fovT=50;const dx=Math.sin(aim),dy=Math.cos(aim),rx=dy,ry=-dx,putt=isPutt(),gb=gh(ball.x,ball.y);
@@ -2214,7 +2215,7 @@ function start(data){
  $('go').onclick=()=>{au();oriLock();const res=resumeOK(),nms=[$('n1').value.trim()||'1P',$('n2').value.trim()||'2P'];
   const NP=MODE==='round'?np:1;PRS={best:{},cnt:0,sum:0};$('xbtn').hidden=MODE==='round';PLY=Array.from({length:NP},(_,i)=>({nm:NP>1?nms[i]:'1P',f:fs[i],scores:res?saved[i].scores:[],stats:res?saved[i].stats:newStats(),ball:{x:0,y:0},prev:{x:0,y:0},strokes:0,done:false,o:{...OUT[i]}}));dressG(GF,PLY[0].o);
   if(res&&LSR&&LSR.hi===h)PLY.forEach((p,i)=>{p.scores=(LSR.pl[i].scores||[]).slice()});
-  oTagFor=-1;first=0;$('modal').hidden=true;$('hud').classList.remove('off');if(!res&&MODE==='round')clrRound();loadHole(res?h:0);
+  oTagFor=-1;first=0;$('modal').hidden=true;$('hud').classList.remove('off');LM=null;setTimeout(showLM,0);if(!res&&MODE==='round')clrRound();loadHole(res?h:0);
   if(res&&LSR&&LSR.hi===h){PLY.forEach((p,i)=>{const q=LSR.pl[i];p.ball={...q.ball};p.prev={...q.prev};p.strokes=q.strokes|0;p.done=!!q.done});loadP(clamp(LSR.cpi|0,0,PLY.length-1));setupShot();svRound()}
   LSR=null;resize()};
  requestAnimationFrame(t=>{last=t;frame(t)})}

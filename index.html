@@ -237,7 +237,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261206-190644';
+const BUILD='20261206-205038';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1199,7 +1199,7 @@ const MHL={};function mhLoad(f){if(!THREE.GLTFLoader||MHL[f])return;MHL[f]=1;[f]
 function mhShapeF(m){const p=m.geometry.attributes.position;if(!p||m.userData.shaped)return;m.userData.shaped=1;const ex=(d,s_)=>Math.exp(-d/(2*s_*s_));
  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   if(z>.05&&y>1.02&&y<1.28){let w=0;for(const sx of[-.08,.08])w=Math.max(w,ex((x-sx)*(x-sx)+(y-1.15)*(y-1.15),.05));const fz=Math.min(1,(z-.05)/.06);z+=.024*w*fz;y+=.005*w*fz}
-  if(y>.62&&y<.98){const wy=ex((y-.79)*(y-.79),.075);x*=1+.085*wy;if(z<.02)z=.02+(z-.02)*(1+.22*wy)}
+  if(y>.62&&y<.98){const wy=ex((y-.79)*(y-.79),.075),wh=Math.abs(x)<.27?ex((y-.77)*(y-.77),.075):0;x*=(1+.085*wy)*(1-.1*wh);if(z<.02)z=.02+(z-.02)*(1+.22*wy)}
   if(y>.94&&y<1.2&&Math.abs(x)<.19){const w=ex((y-1.05)*(y-1.05),.045);x*=1-.075*w;if(z>.04)z=.04+(z-.04)*(1-.12*w)}
   p.setXYZ(i,x,y,z)}
  p.needsUpdate=true;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}
@@ -1400,7 +1400,7 @@ function autoAim(){pickRT();
  updAim()}
 function updAim(){
  const dx=Math.sin(aim),dy=Math.cos(aim),rx=dy,ry=-dx,p=isPutt();
- if(GF){const k=AD[club].D*GF.root.scale.x;GF.root.position.copy(V(ball.x-rx*k,ball.y-ry*k,gh(ball.x,ball.y)));GF.root.rotation.y=-aim}
+ if(GF){const k=AD[club].D*GF.root.scale.x,pb=p?PBK:0;GF.root.position.copy(V(ball.x-rx*k-dx*pb,ball.y-ry*k-dy*pb,gh(ball.x,ball.y)));GF.root.rotation.y=-aim}
  const cr=p?puttR():carry100();Lp={x:ball.x+dx*cr,y:ball.y+dy*cr};if(!p){ALK='';const r_=aimLand();Lp={x:r_.land.x,y:r_.land.y}}
  landRing.position.copy(VG(Lp.x,Lp.y,.08));
  const ap=p?0:cr*Math.tan(CL[club].l*D2R)/4,b0=gh(ball.x,ball.y);dotP.length=0;dotCols(p);
@@ -1566,7 +1566,7 @@ function launch(){
  const start=putt?hx*3.5:-hx*2.5-sh*3+dirB+(Math.random()-.5)*em*7+(lie==='rough'?(Math.random()-.5)*5:0),curve=putt?0:((hd==='w'?hx*22:hx*16)+sh*12)*c.cv;
  const A=aim+start*D2R,ux=Math.sin(A),uy=Math.cos(A);
  const z0=gh(ball.x,ball.y);
- F={x:ball.x,y:ball.y,z:z0,h:0,vx:0,vy:0,vh:0,ax:0,ay:0,ph:'air',done:null,t:0,rollR:0};
+ F={x:ball.x,y:ball.y,x0:ball.x,y0:ball.y,z:z0,h:0,vx:0,vy:0,vh:0,ax:0,ay:0,ph:'air',done:null,t:0,rollR:0};
  if(putt){const d=puttR()*P*(1-.22*em)*(vy<-.25?1+.25*vy:1),v=Math.sqrt(2*L.dec*d+2*(7-L.dec)*Math.min(.7,d));F.skid=.7;F.vx=ux*v;F.vy=uy*v;F.ph='roll';{const dm=d*.9144,bs=Math.sqrt(2*.62*dm)+.25;LM={ball:bs,club:bs/(1.25*(1-.1*em)),smash:1.25*(1-.1*em),launch:2+(vy>0?vy*1.5:vy),side:start,spin:180+P*120,carry:null,total:null,apex:null,land:null,putt:true,ck:'PT'}}hitSound('p',g,lie,P)}
  else{
   let lf=1,cf=1,rf=1;
@@ -1615,7 +1615,7 @@ function land(){
  const ck=CL[club].k,wedge=ck==='SW'||ck==='PW'||ck==='9I';let Rt=Math.max(0,F.rollR*LIE[l].roll);F.back=0;
  const bk=shot?Math.max(0,-(shot.spin||0)):0,bsp=bk>.3&&CL[club].hd!=='w';
  if(bk>.15){const k=1-Math.min(1,bk*1.1);Rt*=k;e*=1-.3*bk}
- if((wedge||bsp)&&(l==='green'||(bsp&&(l==='fringe'||l==='fairway')))&&!F.tree&&shot&&(shot.g==='PERFECT'||shot.g==='GREAT'||(bsp&&shot.g==='GOOD'))&&lie!=='rough'&&lie!=='bunker'){F.back=(ck==='SW'?1.6:ck==='PW'?1.2:wedge?.7:.5)*(.7+Math.random()*.5)*(1+1.5*Math.min(1,bk))*(l==='green'?1:.45);Rt=Math.min(Rt,bk>.3?0:.8)}
+ if((wedge||bsp)&&(l==='green'||(bsp&&(l==='fringe'||l==='fairway')))&&!F.tree&&shot&&(shot.g==='PERFECT'||shot.g==='GREAT'||(bsp&&shot.g==='GOOD'))&&lie!=='rough'&&lie!=='bunker'){F.back=(ck==='SW'?1.6:ck==='PW'?1.2:wedge?.7:.5)*(.7+Math.random()*.5)*(1+.6*Math.min(1,bk))*(l==='green'?.55:.28);Rt=Math.min(Rt,bk>.3?0:.8)}
  /* flat-ground prediction of the hops: sum of hop times weighted by speed retention, then the roll */
  let vb=vin*e,kk=1,bT=0;while(vb>1.6){bT+=2*vb/G_*kk;kk*=S.k;vb*=e}
  const a_=kk*kk/(2*LIE[l].dec),v1=Rt<=0?0:a_>1e-6?(-bT+Math.sqrt(bT*bT+4*a_*Rt))/(2*a_):Rt/Math.max(.01,bT);
@@ -1639,8 +1639,10 @@ function simFly(dt){
    if(F.h===0&&l!=='bunker'){const g=slopeG(F.x,F.y),sf=slopeF(l);F.vx-=G_*sf*g[0]*h;F.vy-=G_*sf*g[1]*h}
    F.x+=F.vx*h;F.y+=F.vy*h;F.z=gh(F.x,F.y)+F.h;
    const dp=Math.hypot(F.x-pin.x,F.y-pin.y),s2=Math.hypot(F.vx,F.vy);
-   if(dp<.17&&F.h<.2){if(s2<3.2){F.done='cup';break}else{const a=(Math.random()-.5)*.6,c=Math.cos(a),s=Math.sin(a);const vx=F.vx*c-F.vy*s;F.vy=(F.vx*s+F.vy*c)*.75;F.vx=vx*.75}}
-   if(s2<.12&&F.h===0&&F.vh===0&&holdOK(F.x,F.y,l)){F.done='stop';break}}
+   if(F.h<.2&&dp<.12){if(dp<.088){if(s2<2.3||(F.oh=(F.oh||0)+h)>.05){F.done='cup';break}if(!F.lip){F.lip=1;const a=(Math.random()-.5)*.7*(1-dp/.088),c=Math.cos(a),s=Math.sin(a);const vx=F.vx*c-F.vy*s;F.vy=(F.vx*s+F.vy*c)*.72;F.vx=vx*.72}F.z-=.012*(1-dp/.088)}
+    else{const pull=(s2<.6?3.2:1.4)*(1-(dp-.088)/.032);F.vx+=(pin.x-F.x)/dp*pull*h;F.vy+=(pin.y-F.y)/dp*pull*h;F.lip=0}}
+   else F.lip=0;
+   if(s2<.12&&F.h===0&&F.vh===0&&holdOK(F.x,F.y,l)){F.done=dp<.095?'cup':'stop';break}}
   if(F.t>30)F.done='stop';if(!F.done)trPush(pt_)}
  if(F.done)settle()}
 let cupA=null;
@@ -1763,7 +1765,7 @@ ctl.addEventListener('pointerdown',e=>{au();const x=e.clientX,y=e.clientY;
  if(st==='replay'){repEnd();return}
  if(st==='fly'||st==='rest'){ff=4;return}
  if(st!=='aim'&&st!=='swing')return;
- const putt=isPutt(),inPads=y>py-pr-60&&(!LAND||x<W*.3||x>W*.7);
+ const putt=isPutt(),inPads=y>py-pr-60&&(putt?x>(LAND?W*.7:W/2):(!LAND||x<W*.3||x>W*.7));
  if(st==='aim'&&!putt&&!ptr.spin){const fd_=fdim(),hw=FW/2*fd_.ws,hh=hw*fd_.hr;if(Math.abs(x-RC.x)<hw+24&&Math.abs(y-RC.y)<hh+16){ptr.spin={id:e.pointerId,y0:y,s0:SPIN,h:hh};cap(e);return}}
  if(inPads&&x<W/2&&!putt&&!ptr.bal&&st==='aim'){ptr.bal={id:e.pointerId,x,y,sx:x,sy:y};cap(e);return}
  if(inPads&&x>=W/2&&!ptr.sw&&st==='aim'){
@@ -1775,7 +1777,7 @@ ctl.addEventListener('pointermove',e=>{const id=e.pointerId,x=e.clientX,y=e.clie
  if(ptr.spin&&ptr.spin.id===id){let v=clamp(ptr.spin.s0-(y-ptr.spin.y0)/(ptr.spin.h*.9),-1,1);if(Math.abs(v)<.12)v=0;if(Math.sign(v)!==Math.sign(SPIN)&&v!==0)snd('tick');SPIN=v}
  if(ptr.bal&&ptr.bal.id===id){ptr.bal.x=x;ptr.bal.y=y}
  if(ptr.sw&&ptr.sw.id===id){ptr.sw.x=x;ptr.sw.y=y}
- if(ptr.aim&&ptr.aim.id===id&&st==='aim'){tgt=null;aim+=(x-ptr.aim.x)*(isPutt()?.0015:.003);ptr.aim.x=x;updAim()}});
+ if(ptr.aim&&ptr.aim.id===id&&st==='aim'){tgt=null;{const d_=x-ptr.aim.x;aim+=d_*(isPutt()?.00045+.0011*Math.min(1,Math.abs(d_)/14):.003)}ptr.aim.x=x;updAim()}});
 function up(e,cancel){const id=e.pointerId;
  if(ptr.sw&&ptr.sw.id===id){ptr.sw=null;if(st==='swing'){if(cancel||sw.P<.04){st='aim';sw=null;sway={x:0,z:0};updAim();flash('스윙 취소')}else release(false)}}
  if(ptr.bal&&ptr.bal.id===id){ptr.bal=null}
@@ -1956,6 +1958,8 @@ const prj=new THREE.Vector3();
 function label3d(obj,text,c_,fix){let x,y;cx.font='15px Jua, sans-serif';const w=cx.measureText(text).width+18;if(fix&&LAND&&mini&&mini.rect){x=mini.rect.x-12-w/2;y=mini.rect.y+38}else{prj.copy(obj.position).project(cam);if(prj.z>1||Math.abs(prj.x)>1.1||Math.abs(prj.y)>1.1)return;x=(prj.x+1)/2*W;y=(1-prj.y)/2*Hh}
 cx.fillStyle='rgba(20,48,90,.85)';cx.beginPath();if(cx.roundRect)cx.roundRect(x-w/2,y-38,w,26,13);else cx.rect(x-w/2,y-38,w,26);cx.fill();
  if(!(fix&&LAND)){cx.beginPath();cx.moveTo(x-5,y-12);cx.lineTo(x+5,y-12);cx.lineTo(x,y-5);cx.fill()}cx.fillStyle=c_;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,x,y-25)}
+/* putting camera: height grows with distance, then solve the distance so the ball sits near the bottom and the hole near the top of the visible area */
+function puttCam(dp){const tb=LAND?.37:.27,tt=LAND?.13:.135,D=Math.atan(tb)+Math.atan(tt),z=Math.min(2.1,.68+.12*dp);let lo=.05,hi=40;for(let i=0;i<30;i++){const c=(lo+hi)/2,d=Math.atan(z/c)-Math.atan(z/(c+dp));if(d>D)lo=c;else hi=c}const c=Math.max(LAND?.7:.75,(lo+hi)/2),tL=Math.atan(z/c)-Math.atan(tb);return{c,z,m:-c+z/Math.tan(Math.max(.05,tL))}}
 function draw2d(){
  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,Hh);
  if(st==='title'||st==='card')return;
@@ -2118,7 +2122,7 @@ const IGL=4.8;const _cv1=new THREE.Vector3(),_cv2=new THREE.Vector3();function c
    if(e>.002){const u=F.zu||fdir,sx_=u.y,sy_=-u.x,zc=zoomCam(DET.at?DET.at.l:lieAt(F.x,F.y)),D=zc.D,cxp=F.x-u.x*D+sx_*.06,cyp=F.y-u.y*D+sy_*.06,gz=gh(F.x,F.y),lk=zc.H,ee=e*e*(3-2*e);
     tp.lerp(V(cxp,cyp,gh(cxp,cyp)+lk),ee);tl.lerp(V(F.x,F.y,gz+.02),ee);fovT+=(38-fovT)*ee;k=Math.max(k,2.4)*(1-.45*ee);if(e>.3)lowCam=1}}}
  else if(false){if(putt){const mx=(ball.x+pin.x)/2,my=(ball.y+pin.y)/2,d=Math.max(6,dPin());tp=V(mx-dx*d*.4,my-dy*d*.4,gb+d*1.1);tl=VG(mx,my)}else{tp=V(Lp.x-dx*28,Lp.y-dy*28,gh(Lp.x,Lp.y)+34);tl=VG(Lp.x+dx*6,Lp.y+dy*6)}}
- else if(putt){const dp=dPin(),s_=clamp((dp-1.2)/10.8,0,1),q_=s_*(2-s_),bk=(LAND?.85:1.05)+3.35*q_,hh=.42+1.38*q_,la=Math.min(7,Math.max(.35,dp*(.62-.12*q_)));tp=V(ball.x-dx*bk+rx*((LAND?.45:.28)-.58*q_),ball.y-dy*bk+ry*((LAND?.45:.28)-.58*q_),gb+hh);tl=VG(ball.x+dx*la,ball.y+dy*la);if(hh<.7)lowCam=1}
+ else if(putt){const pc=puttCam(dPin()),so=LAND?.42-.3*clamp((dPin()-1.2)/10.8,0,1):.02;tp=V(ball.x-dx*pc.c+rx*so,ball.y-dy*pc.c+ry*so,gb+pc.z);tl=VG(ball.x+dx*pc.m,ball.y+dy*pc.m);fovT=42;if(pc.z<.7)lowCam=1}
  else{const z=(st==='swing'?.88:1)*(LAND?.54:1);tp=V(ball.x-dx*6.5*z-rx*.5,ball.y-dy*6.5*z-ry*.5,gb+2.6*z);tl=V(ball.x+dx*30,ball.y+dy*30,gb)}
  {const gz=gh(tp.x,-tp.z)+(lowCam?.08:.7);if(tp.y<gz)tp.y=gz}lowCam=0;
  const a=1-Math.exp(-dt*k),fl_=F&&st==='fly'&&!isPutt()&&result!=='pen';camP.lerp(tp,a);camL.lerp(tl,fl_?1-Math.exp(-dt*Math.max(k,10)):a);cam.position.copy(camP);cam.lookAt(camL);
@@ -2127,7 +2131,7 @@ const IGL=4.8;const _cv1=new THREE.Vector3(),_cv2=new THREE.Vector3();function c
  ribUpd();
  if(Math.abs(cam.fov-fovT)>.05){cam.fov+=(fovT-cam.fov)*(1-Math.exp(-dt*2.5));cam.updateProjectionMatrix()}}
 let fovT=50,lowCam=0;
-let gHip=0;function animGolfer(dt){
+let gHip=0,PBK=.034,PKH=1.3;function animGolfer(dt){
  if(st==='replay'&&REP&&REPD){const r=REPD,t=REP.t,P=r.P,top=1.15+.75*P,thT=1.45*(.55+.45*P),ft=-(1.7+.9*P),d0=REP.A0+REP.BS+REP.PZ;let a=0,h=0;
   if(t<REP.A0){a=0;h=0}
   else if(t<REP.A0+REP.BS){const k=(t-REP.A0)/REP.BS,e=k*k*(3-2*k);a=top*e;h=thT*Math.min(1,e*1.4)}
@@ -2144,6 +2148,7 @@ let gHip=0;function animGolfer(dt){
  else{let pt=0;if(st==='fly'||st==='rest'){const P=shot?shot.P:1;ta=putt?-.42*P-.06:-(1.7+.9*P);th=putt?0:-.9;if(!putt&&F&&F.tc&&shot&&shot.P>.45){ta=PW.al;th=PW.hg;pt=1}}
   gPow+=(pt-gPow)*(1-Math.exp(-dt*(pt?6:4)));if(gPow<.005)gPow=0;
   const r=st==='fly'?7:5;gal+=(ta-gal)*(1-Math.exp(-dt*r));ghg+=(th-ghg)*(1-Math.exp(-dt*r));
+  if(putt&&F&&F.x0!=null&&(st==='fly'||st==='rest')){const bf=Math.max(0,(F.x-F.x0)*Math.sin(aim)+(F.y-F.y0)*Math.cos(aim));gal=Math.max(gal,-(bf-.004)/PKH)}
   sway.x*=Math.exp(-dt*5);sway.z*=Math.exp(-dt*5)}
  {const tl_=st==='impact'&&!putt?1:0;gLead+=(tl_-gLead)*(1-Math.exp(-dt*(tl_?22:2.5)))}
  let te=0,tr=0;

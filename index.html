@@ -238,7 +238,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261207-135312';
+const BUILD='20261207-170625';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -649,10 +649,49 @@ function seaBuild(P){const s=H.sea.s,cx=H.sea.x,L=4500,xl=cx-s*20;SEAU.uC.value.
  const v0=P.y0-420,v1=P.y1+420,un=xl+s*320,st_=Q.hi?4:6;SEAU.uV.value.set(v0,v1);
  rect(xl,un,v0,v1,SEA_Y,seaM,Math.round(320/st_),Math.round((v1-v0)/st_));
  rect(un,fx,-L,L,SEA_Y,seaM);rect(xl,un,v1,L,SEA_Y,seaM);rect(xl,un,-L,v0,SEA_Y,seaM)}
-let SURF=null;
-function surfUpd(){const want=!!(AC&&H&&H.sea&&st!=='title');
- if(want&&!SURF){try{const sr=AC.createBufferSource();sr.buffer=NB;sr.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;const g=AC.createGain();g.gain.value=.07;const l=AC.createOscillator();l.frequency.value=.11;const lg=AC.createGain();lg.gain.value=.05;l.connect(lg).connect(g.gain);sr.connect(f).connect(g).connect(MG);sr.start();l.start();SURF={sr,l}}catch(e){}}
- else if(!want&&SURF){try{SURF.sr.stop();SURF.l.stop()}catch(e){}SURF=null}}
+let SURF=null,AMB=null;
+/* per course: w wind, lv leaves, bd bird calls/min, sp species (s songbird, k skylark, c cuckoo), wv waves, gl gull calls/min, br brook, lk lake lapping */
+const AMBP=[{w:.4,lv:.8,bd:12,sp:'ss',lk:.5},{w:.95,lv:.15,bd:3,sp:'k',wv:1,gl:4},{w:.7,lv:1,bd:6,sp:'sc',br:.35},{w:.3,lv:.7,bd:15,sp:'sss',br:.8,lk:.4},{w:1,lv:.1,bd:3,sp:'k',wv:.45,gl:3},{w:.8,lv:.3,bd:3,sp:'s',wv:1.25,gl:5},{w:.4,lv:.5,bd:8,sp:'ss',lk:.9}],AMBD={w:.4,lv:.6,bd:7,sp:'s'};
+function ambBuf(dur,fn){const sr=AC.sampleRate,n=Math.floor(sr*dur),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);fn(d,sr,n);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0)for(let i=0;i<n;i++)d[i]*=.9/m;return b}
+function ambInit(){const A={},src=(b,...ch)=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;let n=s;ch.forEach(c=>{n.connect(c);n=c});s.start();return n},flt=(t,f,q)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;if(q)x.Q.value=q;return x},gn=()=>{const g=AC.createGain();g.gain.value=0;return g};
+ A.out=AC.createGain();A.out.gain.value=0;A.out.connect(MG);
+ /* leaves: fluttering crackle of many small leaves */
+ const RB=ambBuf(5,(d,sr,n)=>{let a=0,b0=0;for(let i=0;i<n;i++){if(i%90===0)a=Math.random()<.35?Math.pow(Math.random(),2.5):a*.6;const w=Math.random()*2-1;d[i]=(w-b0)*a;b0=w*.6}});
+ /* brook: bed of water noise plus many small rising bubbles */
+ const BB=ambBuf(6,(d,sr,n)=>{let b=0;for(let i=0;i<n;i++){b=b*.97+(Math.random()*2-1)*.03;d[i]=b*.8}for(let k=0;k<n/sr*70;k++){const i0=Math.floor(Math.random()*n),f0=450+Math.random()*1500,L=Math.floor(sr*(.012+Math.random()*.035)),a=.15+Math.random()*.5;let ph=0;for(let j=0;j<L;j++){const t=j/L;ph+=6.2832*f0*(1+1.6*t)/sr;d[(i0+j)%n]+=Math.sin(ph)*a*Math.exp(-4*t)*Math.min(1,j/30)}}});
+ A.gW=gn();A.fW=flt('bandpass',450,.55);src(NB,A.fW,flt('lowpass',1400),A.gW,A.out);
+ A.gH=gn();A.fH=flt('bandpass',950,7);src(NB,A.fH,A.gH,A.out);
+ A.gL=gn();src(RB,flt('highpass',1700),flt('lowpass',7000),A.gL,A.out);
+ A.gB=gn();src(BB,flt('highpass',220),A.gB,A.out);
+ A.gK=gn();src(NB,flt('lowpass',420),A.gK,A.out);
+ A.gR=gn();src(NB,flt('lowpass',160),A.gR,A.out);
+ A.nb=AC.currentTime+1.5;A.ng=AC.currentTime+4;A.nw=AC.currentTime+.5;A.lt=0;return A}
+function ambPan(v){if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=v;p.connect(AMB.out);return p}return AMB.out}
+function ambBird(t,sp,far){const o=AC.createOscillator(),g=AC.createGain(),pn=ambPan(Math.random()*1.6-.8);o.type='sine';g.gain.value=0;o.connect(g).connect(pn);const v=(.02+Math.random()*.025)*far,f=o.frequency,G=g.gain;let e=t;
+ if(sp==='c'){for(let r=0;r<2+(Math.random()*2|0);r++){[[700,.17],[585,.3]].forEach(([fr,du],k)=>{const a=e+k*.3;f.setValueAtTime(fr*1.04,a);f.linearRampToValueAtTime(fr,a+.05);G.setValueAtTime(0,a);G.linearRampToValueAtTime(v*1.3,a+.03);G.setValueAtTime(v*1.3,a+du-.06);G.linearRampToValueAtTime(0,a+du)});e+=1.05}}
+ else if(sp==='k'){const n=22+(Math.random()*24|0);for(let i=0;i<n;i++){const du=.03+Math.random()*.03,fr=2800+Math.random()*1900;f.setValueAtTime(fr,e);f.linearRampToValueAtTime(fr*(.85+Math.random()*.35),e+du);G.setValueAtTime(0,e);G.linearRampToValueAtTime(v*.7,e+.008);G.linearRampToValueAtTime(0,e+du);e+=du+.012}}
+ else{const n=3+(Math.random()*6|0),b=2400+Math.random()*2400,mo=Math.random();for(let i=0;i<n;i++){const du=.05+Math.random()*.09,f0=b*(.8+Math.random()*.4),f1=mo<.5?f0*(1.15+Math.random()*.4):f0*(.6+Math.random()*.3);f.setValueAtTime(f0,e);f.exponentialRampToValueAtTime(f1,e+du);G.setValueAtTime(0,e);G.linearRampToValueAtTime(v,e+.012);G.linearRampToValueAtTime(0,e+du);e+=du+.025+Math.random()*.07}}
+ o.start(t);o.stop(e+.1)}
+function ambGull(t,far){const o=AC.createOscillator(),o2=AC.createOscillator(),bp=AC.createBiquadFilter(),g=AC.createGain(),pn=ambPan(Math.random()*1.6-.8);o.type='sawtooth';o2.type='square';bp.type='bandpass';bp.frequency.value=1900;bp.Q.value=1.4;g.gain.value=0;o.connect(bp);o2.connect(bp);bp.connect(g).connect(pn);
+ const v=(.022+Math.random()*.016)*far;let e=t;const n=2+(Math.random()*3|0),fb=1300+Math.random()*350;for(let i=0;i<n;i++){const du=.26+Math.random()*.14;[o.frequency,o2.frequency].forEach((F,k)=>{const m=k?1.007:1;F.setValueAtTime(fb*1.12*m,e);F.linearRampToValueAtTime(fb*1.35*m,e+.05);F.exponentialRampToValueAtTime(fb*.72*m,e+du)});g.gain.setValueAtTime(0,e);g.gain.linearRampToValueAtTime(v,e+.03);g.gain.exponentialRampToValueAtTime(.0005,e+du);e+=du+.12+Math.random()*.1}
+ o.start(t);o2.start(t);o.stop(e+.1);o2.stop(e+.1)}
+function ambWave(t,lv){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),pn=ambPan(Math.random()*.8-.4),up=1.6+Math.random()*1.2,dn=3.5+Math.random()*2.5,pk=.11*lv*(.7+Math.random()*.5);s.buffer=NB;s.loop=true;f.type='lowpass';s.connect(f).connect(g).connect(pn);
+ f.frequency.setValueAtTime(220,t);f.frequency.linearRampToValueAtTime(1500+Math.random()*900,t+up);f.frequency.exponentialRampToValueAtTime(380,t+up+dn);
+ g.gain.setValueAtTime(.0005,t);g.gain.exponentialRampToValueAtTime(pk*.35,t+up*.7);g.gain.linearRampToValueAtTime(pk,t+up);g.gain.exponentialRampToValueAtTime(.0005,t+up+dn);s.start(t,Math.random()*1.5);s.stop(t+up+dn+.1)}
+function surfUpd(){if(!AC||!NB)return;if(!AMB){try{AMB=ambInit()}catch(e){AMB=null;return}}
+ const now=AC.currentTime,on=!!H&&st!=='title'&&!document.hidden;if(now-AMB.lt<.1)return;AMB.lt=now;const sT=(p,v)=>p.setTargetAtTime(v,now,.4);
+ sT(AMB.out.gain,on?1.6:0);if(!on)return;
+ const P=(MODE==='round'?AMBP[CI]:null)||AMBD,ws=Math.min(1,wind.s/18),t=now,gu=clamp(.55+.25*Math.sin(t*.37)+.15*Math.sin(t*1.13+1.7)+.1*Math.sin(t*2.9+.4),0,1);
+ sT(AMB.gW.gain,P.w*(.012+.05*ws)*(.45+.55*gu));AMB.fW.frequency.setTargetAtTime(330+300*gu*ws+120*P.w,now,.5);
+ sT(AMB.gH.gain,P.w*Math.max(0,ws-.45)*gu*gu*.03);AMB.fH.frequency.setTargetAtTime(800+500*gu,now,.6);
+ sT(AMB.gL.gain,(P.lv||0)*.05*(.25+.75*gu)*(.45+.55*ws));
+ sT(AMB.gB.gain,(P.br||0)*.05);
+ sT(AMB.gK.gain,(P.lk&&(H.lake||CI===6)?P.lk:0)*.02*(.55+.45*Math.sin(t*1.6)*Math.sin(t*.55+.3)));
+ let wl=0;if(P.wv){wl=P.wv*(H.sea?.35+.65*sm(-380,-30,seaU(ball.x,ball.y)):.32)}sT(AMB.gR.gain,wl*.035);
+ if(wl>0&&now>AMB.nw){ambWave(now+.05,wl);AMB.nw=now+4.5+Math.random()*4.5}
+ if(now>AMB.nb){const sp=P.sp[Math.random()*P.sp.length|0];ambBird(now+.05,sp,sp==='c'?.8:.5+Math.random()*.5);AMB.nb=now+(-Math.log(1-Math.random()*.95))*60/P.bd+1.2}
+ if(P.gl&&now>AMB.ng){ambGull(now+.05,.5+Math.random()*.5);AMB.ng=now+(-Math.log(1-Math.random()*.95))*60/P.gl+1.5}}
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{try{if(AMB&&document.hidden)AMB.out.gain.setValueAtTime(0,AC.currentTime)}catch(e){}});
 const shG=new THREE.CircleGeometry(1,20),shM=new THREE.MeshBasicMaterial({color:0x0c2408,transparent:true,opacity:.3,depthWrite:false});
 let HG=null,trees=[],groundTex=null,SMP=[],mini=null;
 const tq=new THREE.Quaternion(),te=new THREE.Euler(),ts=new THREE.Vector3(),tm4=new THREE.Matrix4(),tc=new THREE.Color();

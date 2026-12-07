@@ -238,7 +238,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261207-170625';
+const BUILD='20261207-181113';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1427,7 +1427,9 @@ let gal=0,ghg=0,galTop=0,ghgTop=0,sway={x:0,z:0},gExt=0,gRed=0;
 const ptr={bal:null,sw:null,aim:null};
 const isPutt=()=>CL[club].k==='PT';
 const dPin=()=>Math.hypot(pin.x-ball.x,pin.y-ball.y);
-const ldist=()=>lie==='bunker'&&CL[club].k==='SW'?.9:LIE[lie].d;
+const BKB={D:[.6,.8],'3W':[.6,.8],'5I':[.5,.7],'7I':[.42,.62],'9I':[.34,.54],PW:[.27,.47],SW:[.2,.4]};
+function bkSit(){const h=Math.sin(Math.round(ball.x*4)*12.9898+Math.round(ball.y*4)*78.233)*43758.5453,r=h-Math.floor(h),fw=clamp((dPin()-35)/70,0,1);return clamp(.15+.45*r+.4*fw,0,1)}
+const ldist=()=>{if(lie!=='bunker')return LIE[lie].d;const b=BKB[CL[club].k];return b?b[0]+(b[1]-b[0])*bkSit():LIE.bunker.d};
 const carry100=()=>CL[club].c*ldist();
 const puttR=()=>clamp(Math.round(dPin()*1.4+3),5,40);
 const nm=d=>({'-3':'알바트로스','-2':'이글','-1':'버디','0':'파','1':'보기','2':'더블 보기','3':'트리플 보기'})[d]||(d<0?'환상의 스코어':'+'+d);
@@ -1819,12 +1821,12 @@ function pullTube(sx,sy,ex,ey,pct,hot,lbl,tint){const dx=ex-sx,dy=ey-sy,d=Math.h
  txt(pct+'%',sx,sy+3,19,hot?'#ffd23f':'#fff');txt(lbl,sx,sy-R0-14,12,'#fff');
  circ(ex,ey,11,'#fff','#14305a',2);cx.restore()}
 let W=0,Hh=0,DPR=1,pull=150,py=0,pr=50,LP={x:0},RP={x:0},RC={x:0,y:0},ra=54,RB=60,RF0=26,FW=190,hudB=120;
-let RPZ=.75,RPX=.9,RPY=.3,SAT=0,SAR=0,LMR=0,SAL=0,LBH=52,LAND=false,ORI='auto',rotSkip=false;try{ORI=localStorage.getItem('bg_ori')||''}catch(_){}if(ORI!=='port'&&ORI!=='land')ORI=innerWidth>innerHeight*1.05?'land':'port';
+let ZM=1,ZO={x:0,y:0},ZA=0,PZ=new Map(),pinch=null,RPZ=.75,RPX=.9,RPY=.3,SAT=0,SAR=0,LMR=0,SAL=0,LBH=52,LAND=false,ORI='auto',rotSkip=false;try{ORI=localStorage.getItem('bg_ori')||''}catch(_){}if(ORI!=='port'&&ORI!=='land')ORI=innerWidth>innerHeight*1.05?'land':'port';
 function oriLock(){try{const so=screen.orientation;const go=()=>so&&so.lock&&so.lock(ORI==='land'?'landscape':'portrait').catch(()=>{});if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen({navigationUI:'hide'}).then(go,go);else go()}catch(_){}}
 function rotUpd(){$('rot').hidden=true;return;const want=ORI==='land'?W>Hh:W<=Hh;let ttl=true;try{ttl=st==='title'}catch(_){}$('rot').hidden=want||(rotSkip&&ttl);$('rotx').hidden=!ttl;$('rots').textContent=ttl?'화면 자동 회전이 켜져 있어야 해요':'라운드 중에는 처음 고른 방향으로 고정돼요 · 화면을 누르면 다시 맞춰요';$('rott').textContent=ORI==='land'?'폰을 가로로 돌려 주세요':'폰을 세로로 돌려 주세요'}
 {const _upm=cam.updateProjectionMatrix.bind(cam);cam.updateProjectionMatrix=function(){if(LAND){const f=this.fov;this.fov=2*Math.atan(1.35*Math.tan(Math.min(80,f*1.1)*Math.PI/360))*180/Math.PI;_upm();this.fov=f}else _upm()}}
 function resize(){
- W=innerWidth;Hh=innerHeight;LAND=W>Hh*1.05;document.body.classList.toggle('land',LAND);hudB=LAND?8:($('hud').getBoundingClientRect().bottom||120);DPR=Math.min(devicePixelRatio||1,2);R.setSize(W,Hh,false);if(LAND){cam.aspect=(W*1.12)/(Hh*1.35);cam.setViewOffset(W*1.12,Hh*1.35,W*.12,Hh*.3,W,Hh)}else{cam.aspect=W/Hh;cam.clearViewOffset()}cam.updateProjectionMatrix();rotUpd();
+ W=innerWidth;Hh=innerHeight;LAND=W>Hh*1.05;document.body.classList.toggle('land',LAND);hudB=LAND?8:($('hud').getBoundingClientRect().bottom||120);DPR=Math.min(devicePixelRatio||1,2);R.setSize(W,Hh,false);if(LAND){cam.aspect=(W*1.12)/(Hh*1.35);cam.setViewOffset(W*1.12,Hh*1.35,W*.12,Hh*.3,W,Hh)}else{cam.aspect=W/Hh;cam.clearViewOffset()}ZM=1;ZO.x=ZO.y=0;cam.updateProjectionMatrix();rotUpd();
  ctl.width=W*DPR;ctl.height=Hh*DPR;pull=clamp(Hh*.19,105,190);pr=clamp(W*.12,40,56);const SB=$('sab').offsetHeight||0;py=Hh-pull-62-SB;
  LP={x:Math.min(W*.22,W/2-pr-30)};RP={x:Math.max(W*.78,W/2+pr+30)};ra=clamp(W*.13,42,60);RB=clamp(W*.15,48,72);RF0=clamp(RB*.42,20,30);FW=Math.min(W*.6,250);
  RC={x:W/2,y:Math.max(hudB+96+FW/2*.55,py-150)};
@@ -1841,19 +1843,25 @@ ctl.addEventListener('pointerdown',e=>{au();const x=e.clientX,y=e.clientY;
  if(st==='fly'||st==='rest'){ff=4;return}
  if(st!=='aim'&&st!=='swing')return;
  const putt=isPutt(),inPads=y>py-pr-60&&(putt?x>(LAND?W*.7:W/2):(!LAND||x<W*.3||x>W*.7));
+ if(!inPads&&st==='aim'){PZ.set(e.pointerId,{x,y});if(PZ.size>=2){const [a,b]=[...PZ.values()];pinch={d0:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z0:ZM,ax:ZO.x+(a.x+b.x)/2/ZM,ay:ZO.y+(a.y+b.y)/2/ZM};if(ptr.aim){aim=ptr.aim.a0;tgt=ptr.aim.t0;ptr.aim=null;updAim()}if(ptr.spin){SPIN=ptr.spin.s0;ptr.spin=null}cap(e);return}}
  if(st==='aim'&&!putt&&!ptr.spin){const fd_=fdim(),hw=FW/2*fd_.ws,hh=hw*fd_.hr;if(Math.abs(x-RC.x)<hw+24&&Math.abs(y-RC.y)<hh+16){ptr.spin={id:e.pointerId,y0:y,s0:SPIN,h:hh};cap(e);return}}
  if(inPads&&x<W/2&&!putt&&!ptr.bal&&st==='aim'){ptr.bal={id:e.pointerId,x,y,sx:x,sy:y};cap(e);return}
  if(inPads&&x>=W/2&&!ptr.sw&&st==='aim'){
   const mouse=e.pointerType==='mouse';
   if(!putt&&!ptr.bal&&!mouse){needBal=1.2;snd&&snd('tick');return}
   ptr.sw={id:e.pointerId,sx:x,sy:y,x,y,mouse};cap(e);startSwing();return}
- if(!inPads&&st==='aim'&&!ptr.aim){ptr.aim={id:e.pointerId,x};cap(e)}});
+ if(!inPads&&st==='aim'&&!ptr.aim){ptr.aim={id:e.pointerId,x,a0:aim,t0:tgt};cap(e)}});
+ctl.addEventListener('wheel',e=>{if(st!=='aim')return;e.preventDefault();const ax=ZO.x+e.clientX/ZM,ay=ZO.y+e.clientY/ZM;ZM=clamp(ZM*Math.exp(-e.deltaY*.0015),1,4);ZO.x=ax-e.clientX/ZM;ZO.y=ay-e.clientY/ZM;zoomApply()},{passive:false});
+/* pinch zoom: show a sub-window of the normal frame (like zooming a photo), anchored under the fingers */
+function zoomApply(){if(ZM<1.002){ZM=1;ZO.x=ZO.y=0}const w=W/ZM,h=Hh/ZM;ZO.x=clamp(ZO.x,0,W-w);ZO.y=clamp(ZO.y,0,Hh-h);ZA=ZM;
+ if(ZM===1){if(LAND)cam.setViewOffset(W*1.12,Hh*1.35,W*.12,Hh*.3,W,Hh);else cam.clearViewOffset()}else cam.setViewOffset(LAND?W*1.12:W,LAND?Hh*1.35:Hh,(LAND?W*.12:0)+ZO.x,(LAND?Hh*.3:0)+ZO.y,w,h);cam.updateProjectionMatrix()}
 ctl.addEventListener('pointermove',e=>{const id=e.pointerId,x=e.clientX,y=e.clientY;
+ if(PZ.has(id)){PZ.set(id,{x,y});if(pinch&&PZ.size>=2){const [a,b]=[...PZ.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ZM=clamp(pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0,1,4);ZO.x=pinch.ax-mx/ZM;ZO.y=pinch.ay-my/ZM;zoomApply();return}}
  if(ptr.spin&&ptr.spin.id===id){let v=clamp(ptr.spin.s0-(y-ptr.spin.y0)/(ptr.spin.h*.9),-1,1);if(Math.abs(v)<.12)v=0;if(Math.sign(v)!==Math.sign(SPIN)&&v!==0)snd('tick');SPIN=v}
  if(ptr.bal&&ptr.bal.id===id){ptr.bal.x=x;ptr.bal.y=y}
  if(ptr.sw&&ptr.sw.id===id){ptr.sw.x=x;ptr.sw.y=y}
  if(ptr.aim&&ptr.aim.id===id&&st==='aim'){tgt=null;{const d_=x-ptr.aim.x;aim+=d_*(isPutt()?.00045+.0011*Math.min(1,Math.abs(d_)/14):.003)}ptr.aim.x=x;updAim()}});
-function up(e,cancel){const id=e.pointerId;
+function up(e,cancel){const id=e.pointerId;PZ.delete(id);if(PZ.size<2)pinch=null;
  if(ptr.sw&&ptr.sw.id===id){ptr.sw=null;if(st==='swing'){if(cancel||sw.P<.04){st='aim';sw=null;sway={x:0,z:0};updAim();flash('스윙 취소')}else release(false)}}
  if(ptr.bal&&ptr.bal.id===id){ptr.bal=null}
  if(ptr.spin&&ptr.spin.id===id)ptr.spin=null;
@@ -2204,6 +2212,7 @@ const IGL=4.8;const _cv1=new THREE.Vector3(),_cv2=new THREE.Vector3();function c
  if(F&&(st==='fly'||st==='rest')&&result!=='pen'&&result!=='cup'){const bp=_cv1.set(F.x,F.z,-F.y),q=_cv2.copy(bp).project(cam);const ox=Math.max(0,Math.abs(q.x)-.5),oy=Math.max(0,q.y-.5,-.72-q.y);
   if(q.z>1||ox>0||oy>0){const w=q.z>1?.6:clamp((ox+oy)*1.6,0,.6);camL.lerp(bp,w);cam.lookAt(camL)}}
  ribUpd();
+ if(st!=='aim'&&st!=='swing'&&ZM!==1){const z0=ZM,cx_=ZO.x+W/2/z0,cy_=ZO.y+Hh/2/z0;ZM+=(1-ZM)*(1-Math.exp(-dt*3));if(Math.abs(ZM-1)<.005)ZM=1;ZO.x=cx_-W/2/ZM;ZO.y=cy_-Hh/2/ZM;zoomApply()}
  if(Math.abs(cam.fov-fovT)>.05){cam.fov+=(fovT-cam.fov)*(1-Math.exp(-dt*2.5));cam.updateProjectionMatrix()}}
 let fovT=50,lowCam=0;
 let gHip=0,PBK=.034,PKH=1.3;function animGolfer(dt){

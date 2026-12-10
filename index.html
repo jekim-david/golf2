@@ -238,7 +238,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261210-234204';
+const BUILD='20261211-001021';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -2271,7 +2271,7 @@ function repPose(t,live){const r=REPD,P=r.P,top=1.15+.75*P,thT=2.25*(.55+.45*P),
  else if(t<b0){const k=(t-REP.A0)/REP.BS;a=top*s3(k);h=thT*s3(Math.min(1,k/.82))}
  else if(t<d0){const k=(t-b0)/REP.PZ;a=top*(1+.012*Math.sin(Math.PI*k));h=thT*(1-.04*s3(k))}
  else if(t<REP.imp){const k=(t-d0)/REP.DS;if(live&&REP.wh!==2){REP.wh=2;try{whoosh(.35+.65*P)}catch(_){}}a=top*(1-k*k);h=thT*.96*(k<.5?1:Math.max(0,1-(k-.5)/.5));gl=Math.min(1,k*1.6)}
- else{const x=t-REP.imp,k=Math.min(1,x/REP.FT),c=REP.fc,e=(1-Math.exp(-c*k))/(1-Math.exp(-c));a=PW.al*e;h=PW.hg*e;gp=Math.min(1,e*1.25);gl=Math.exp(-x*2.5);gf=sm(.15,.8,k);if(live&&!REP.hit){REP.hit=1;try{hitSound(r.hd,r.g,'tee',P)}catch(_){}}}
+ else{const XF=.42,x=XF*(1-Math.exp(-(t-REP.imp)/XF)),k=Math.min(1,x/REP.FT),c=REP.fc,e=(1-Math.exp(-c*k))/(1-Math.exp(-c));a=PW.al*e;h=PW.hg*e;gp=Math.min(1,e*1.25);gl=Math.exp(-x*2.5);gf=sm(.15,.8,k);if(live&&!REP.hit){REP.hit=1;try{hitSound(r.hd,r.g,'tee',P)}catch(_){}}}
  gal=a;ghg=h;gPow=gp;gLead=gl;gFin=gf;gExt=t>REP.imp-REP.DS*.4?r.ext*Math.min(1,(t-REP.imp+REP.DS*.4)/.35):0;gRed=0;tintGolfer(0);sway.x=sway.z=0;gHip=0;poseGolfer(gal,ghg,sway,false,0,gExt)}
 function repRect(){if(LAND){const ih=Math.round(Hh*.7),iw=Math.round(ih*.56);return{x:W-iw-14,y:46,w:iw,h:ih,ph:Math.round(iw*.46)}}const iw=Math.round(Math.min(W*.37,200)),ph=Math.round(iw*.5),ih=Math.round(Math.min(iw*2.1+ph,Hh*.66));return{x:W-iw-10,y:108,w:iw,h:ih,ph}}
 function repShotLbl(){const r=REPD||{},ex=r.ex||0,ey=r.ey||0,st_=r.st||0,sd=r.sd||0;

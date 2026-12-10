@@ -238,7 +238,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261210-183803';
+const BUILD='20261210-222126';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -866,14 +866,15 @@ function gGrid(sp,d){gGS=sp;gFX.children.slice().forEach(o=>{gFX.remove(o);o.geo
   if(seg&&seg[1]-seg[0]>sp)lines.push({o,c,a:seg[0],b:seg[1]})}
  if(full){gLo=lo;gHi=hi_}
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
- const ls=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:col('#0c2410'),transparent:true,opacity:.5,depthWrite:false}));ls.userData.own=true;gFX.add(ls);
+ {const L0=full?lo:gLo,D0=Math.max(.01,(full?hi_:gHi)-L0),cs=new Float32Array(pts.length),S5=[[.05,.15,.85],[0,.75,1],[1,.95,.1],[1,.5,0],[.95,.05,.1]];for(let i=0;i<pts.length;i+=3){const t=clamp((pts[i+1]-.04-L0)/D0,0,1)*3.999,j=t|0,u=t-j,a=S5[j],b=S5[j+1];for(let q=0;q<3;q++)cs[i+q]=a[q]+(b[q]-a[q])*u}lg.setAttribute('color',new THREE.BufferAttribute(cs,3))}
+ const ls=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:1,depthWrite:false,toneMapped:false}));{const l2=new THREE.LineSegments(lg.clone(),ls.material.clone());l2.position.set(.025,.004,.025);l2.userData.own=true;gFX.add(l2)}ls.userData.own=true;gFX.add(ls);
  gDashS=[];const SP=1.25*sp;lines.forEach(L=>{for(let t=L.a+Math.random()*SP;t<L.b;t+=SP)gDashS.push({L,s:t,age:Math.random()*3,life:2.6+Math.random()*2})});
  const N=gDashS.length,g=new THREE.BufferGeometry(),P=new Float32Array(N*12),A=new Float32Array(N*4),I=[];
  for(let i=0;i<N;i++){const v=i*4;I.push(v,v+1,v+2,v,v+2,v+3)}
  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aA',new THREE.BufferAttribute(A,1));g.setIndex(I);
  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute float aA;varying float vA;void main(){vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(1.,1.,1.,vA);}'});
  gDash=new THREE.Mesh(g,m);gDash.frustumCulled=false;gDash.renderOrder=3;gDash.userData.own=true;gFX.add(gDash)}
-function updGreenFX(dt){if(!gFX||!gDash)return;const P=gDash.geometry.attributes.position.array,A=gDash.geometry.attributes.aA.array,K=38,HL=.2*gGS,HW=.045*gGS;
+function updGreenFX(dt){if(!gFX||!gDash)return;const P=gDash.geometry.attributes.position.array,A=gDash.geometry.attributes.aA.array,K=38,HL=.13*gGS,HW=.03*gGS;
  for(let i=0;i<gDashS.length;i++){const d=gDashS[i],L=d.L,o=L.o;let x=o?L.c:d.s,y=o?d.s:L.c;
   const gs=o?(gLh(x,y+.25)-gLh(x,y-.25))/.5:(gLh(x+.25,y)-gLh(x-.25,y))/.5,v=clamp(-gs*K,-2.6,2.6)*gGS;
   d.s+=v*dt;d.age+=dt;x=o?L.c:d.s;y=o?d.s:L.c;
@@ -1489,8 +1490,8 @@ const rel=()=>{const t=scores.reduce((a,b)=>a+b,0)-HOLES.slice(0,scores.length).
 
 function loadHole(i,title){
  hi=i;H=HOLES[i];SMP=samples(H);pin={x:H.pinP[0],y:H.pinP[1]};H.sd=i*1.7+.3+H.th.sd;
- seed=(i+3)*131+H.th.sd;H.gb=[];for(let k=0;k<3;k++){let cxp,cyp,tr=0;do{const a=rnd()*TAU,r=Math.sqrt(rnd())*H.gr*.8;cxp=H.g[0]+Math.cos(a)*r;cyp=H.g[1]+Math.sin(a)*r;tr++}while(Math.hypot(cxp-pin.x,cyp-pin.y)<4.5&&tr<30);H.gb.push([cxp,cyp,(rnd()<.5?-1:1)*(.18+rnd()*.2),3.5+rnd()*3])}
- if(i%3===2){const a=rnd()*TAU,nx=Math.cos(a),ny=Math.sin(a),dp=(pin.x-H.g[0])*nx+(pin.y-H.g[1])*ny;H.tier=[nx,ny,(rnd()<.5?-1:1)*.32,dp+(rnd()<.5?-5:5)]}else H.tier=null;
+ seed=(i+3)*131+H.th.sd;H.gb=[];for(let k=0;k<4;k++){let cxp,cyp,tr=0;do{const a=rnd()*TAU,r=Math.sqrt(rnd())*H.gr*.8;cxp=H.g[0]+Math.cos(a)*r;cyp=H.g[1]+Math.sin(a)*r;tr++}while(Math.hypot(cxp-pin.x,cyp-pin.y)<4.5&&tr<30);H.gb.push([cxp,cyp,(rnd()<.5?-1:1)*(.26+rnd()*.26),3.5+rnd()*3])}
+ if(i%2===1){const a=rnd()*TAU,nx=Math.cos(a),ny=Math.sin(a),dp=(pin.x-H.g[0])*nx+(pin.y-H.g[1])*ny;H.tier=[nx,ny,(rnd()<.5?-1:1)*.42,dp+(rnd()<.5?-5:5)]}else H.tier=null;
  buildHole();
  strokes=0;ball={x:0,y:0};prev={x:0,y:0};F=null;result=null;BIRD=null;bMark.visible=false;mmC=null;cupA=null;tgt=null;
  if(PLY.length){PLY.forEach(p=>{p.ball={x:0,y:0};p.prev={x:0,y:0};p.strokes=0;p.done=false});if(PLY.length>1&&i>0){const a=PLY[0].scores[i-1],b=PLY[1].scores[i-1];if(a!=null&&b!=null&&a!==b)first=a<b?0:1}else first=0;loadP(first)}
@@ -1528,7 +1529,7 @@ function updAim(){
 function hud(){
  $('hNum').textContent=hi+1;$('hInfo').textContent=`PAR ${H.par}
 ${M(H.len)}m`;$('dist').textContent=MD(dPin());
- const l=$('lie'),pw=Math.round(ldist()*100);l.textContent=LIE[lie].n+(isPutt()||lie==='green'?'':' '+(pw>=100?'100%':pw+'%'));l.className='lie'+(['rough','bunker'].includes(lie)?' bad':'');
+ const l=$('lie'),pw=Math.round(ldist()*100);l.textContent=LIE[lie].n+(isPutt()||lie==='green'?'':' '+(pw>=100?'100%':'-'+(100-pw)+'%'));l.className='lie'+(['rough','bunker'].includes(lie)?' bad':'');
  $('strk').textContent=strokes;{const two=PLY.length>1;$('slbl').textContent=two?PLY[cpi].nm:'타수';$('spill').style.boxShadow=two?'inset 0 -5px 0 '+PCOL[cpi]+',0 2px 8px rgba(10,30,60,.25)':''}$('tot').textContent='합계 '+rel();if(MODE!=='round')hudP();
  $('warr').setAttribute('transform',`rotate(${((wind.a-aim)/D2R).toFixed(1)})`);$('wtxt').textContent=(wind.s*.447).toFixed(1)+'m/s';
  [...$('clubs').children].forEach((b,i)=>{b.className='club'+(i===club?' on':'');b.hidden=MODE==='range'&&CL[i].k==='PT'});
@@ -2052,7 +2053,7 @@ function blitWorld(img,ix0,iy1,is,vx0,vy1,vw,vh,dx,dy,dw,dh){let sx=(vx0-ix0)*is
  if(sx+sw>W_){const c=sx+sw-W_;ow-=c/sw*ow;sw-=c}if(sy+sh>H_){const c=sy+sh-H_;oh-=c/sh*oh;sh-=c}
  if(sw>1&&sh>1&&ow>1&&oh>1)cx.drawImage(img,sx,sy,sw,sh,ox,oy,ow,oh)}
 function drawMini(){
- if(!mini)return;const P=mini.P,MW=Math.round(LAND?clamp(Hh*.24,76,100):clamp(W*.24,84,118)),MH=Math.round(LAND?Math.max(MW*1.6,Hh-LBH-8-(SAT+6)):MW*1.6),x0=W-MW-Math.max(10,SAR*.6+6),y0=LAND?SAT+6:hudB+10;
+ if(!mini)return;const P=mini.P,MB=LAND?clamp(Hh*.24,76,100):clamp(W*.24,84,118),MW=Math.round(MB*1.2),MH=Math.round(LAND?Math.max(MB*1.6,Hh-LBH-8-(SAT+6)):MB*1.6),x0=W-MW-Math.max(10,SAR*.6+6),y0=LAND?SAT+6:hudB+10;
  const fl=F&&st!=='aim',bx=fl?F.x:ball.x,by=fl?F.y:ball.y,onG=isPutt()&&(st==='aim'||st==='swing'||(st==='fly'&&F&&F.ph==='roll'));
  const d=Math.hypot(pin.x-bx,pin.y-by),ng=nearG(ball.x,ball.y),dg=Math.hypot(bx-H.g[0],by-H.g[1]);let span=ng?Math.max(H.gr*2.6,dg*2.2+6):onG?Math.max(14,d*1.9):Math.max(48,d*1.35),tx=ng?H.g[0]:(bx+pin.x)/2,ty=ng?H.g[1]:(by+pin.y)/2;
  const aimV=st==='aim'||st==='swing',crB=isPutt()?puttR():carry100(),adx=Math.sin(aim),ady=Math.cos(aim);

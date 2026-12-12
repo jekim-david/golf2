@@ -239,7 +239,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261212-150343';
+const BUILD='20261212-153418';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -2133,7 +2133,8 @@ function drawMini(){
  const fl=F&&st!=='aim',bx=fl?F.x:ball.x,by=fl?F.y:ball.y,onG=isPutt()&&(st==='aim'||st==='swing'||(st==='fly'&&F&&F.ph==='roll'));
  const d=Math.hypot(pin.x-bx,pin.y-by),ng=nearG(ball.x,ball.y),dg=Math.hypot(bx-H.g[0],by-H.g[1]);let span=ng?Math.max(H.gr*2.6,dg*2.2+6):onG?Math.max(14,d*1.9):Math.max(48,d*1.35),tx=ng?H.g[0]:(bx+pin.x)/2,ty=ng?H.g[1]:(by+pin.y)/2;
  const aimV=st==='aim'||st==='swing',crB=isPutt()?puttR():carry100(),adx=Math.sin(aim),ady=Math.cos(aim);
- if(aimV){const fx=ball.x+adx*crB*1.2,fy=ball.y+ady*crB*1.2;span=Math.max(span,2*Math.hypot(fx-tx,fy-ty)*MH/MW+8,2*Math.hypot(ball.x-tx,ball.y-ty)+8)}
+ if(aimV){const fx=ball.x+adx*crB*1.2,fy=ball.y+ady*crB*1.2,dy_=fy-ball.y;if(dy_>Math.abs(fx-ball.x)*.3){const vh=Math.max(dy_/.45,(Math.abs(fx-ball.x)+10)/.85*MH/MW,isPutt()?8:40);span=vh;tx=(ball.x+fx)/2;ty=ball.y+vh*.42}
+  else span=Math.max(span,2*Math.hypot(fx-tx,fy-ty)*MH/MW+8,2*Math.hypot(ball.x-tx,ball.y-ty)+8)}
  if(st==='fly'||st==='rest'||st==='replay'){if(!mmL&&mmC)mmL={x:mmC.x,y:mmC.y,s:mmSpan};if(mmL){const nd=2*Math.max(Math.abs(bx-mmL.x)*MH/MW,Math.abs(by-mmL.y))+14;if(nd>mmL.s)mmL.s=nd;tx=mmL.x;ty=mmL.y;span=mmL.s}}else mmL=null;
  if(!mmC){mmC={x:tx,y:ty};mmSpan=span}const k=st==='title'?1:mmL?.12:.05;mmC.x+=(tx-mmC.x)*k;mmC.y+=(ty-mmC.y)*k;mmSpan+=(span-mmSpan)*k;
  let vh=mmSpan,vw=vh*MW/MH,ccx=mmC.x,ccy=mmC.y;{const bw=P.x1-P.x0,bH=P.y1-P.y0,q=Math.min(1,bw/vw,bH/vh);vw*=q;vh*=q;ccx=clamp(ccx,P.x0+vw/2,P.x1-vw/2);ccy=clamp(ccy,P.y0+vh/2,P.y1-vh/2)}const vx0=ccx-vw/2,vy1=ccy+vh/2,mx=x=>x0+(x-vx0)/vw*MW,my=y=>y0+(vy1-y)/vh*MH;
@@ -2335,8 +2336,12 @@ const IGL=4.8;const _cv1=new THREE.Vector3(),_cv2=new THREE.Vector3();function c
  else if(false){if(putt){const mx=(ball.x+pin.x)/2,my=(ball.y+pin.y)/2,d=Math.max(6,dPin());tp=V(mx-dx*d*.4,my-dy*d*.4,gb+d*1.1);tl=VG(mx,my)}else{tp=V(Lp.x-dx*28,Lp.y-dy*28,gh(Lp.x,Lp.y)+34);tl=VG(Lp.x+dx*6,Lp.y+dy*6)}}
  else if(putt){const pc=puttCam(dPin()),so=LAND?.42-.3*clamp((dPin()-1.2)/10.8,0,1):.02;tp=V(ball.x-dx*pc.c+rx*so,ball.y-dy*pc.c+ry*so,gb+pc.z);tl=VG(ball.x+dx*pc.m,ball.y+dy*pc.m);fovT=42;if(pc.z<.7)lowCam=1}
  else{const z=(st==='swing'?.88:1)*(LAND?.54:1);tp=V(ball.x-dx*6.5*z-rx*.5,ball.y-dy*6.5*z-ry*.5,gb+2.6*z);tl=V(ball.x+dx*30,ball.y+dy*30,gb)}
- {const gz=gh(tp.x,-tp.z)+(lowCam?.08:.7);if(tp.y<gz)tp.y=gz}lowCam=0;
- const a=1-Math.exp(-dt*k),fl_=F&&st==='fly'&&!isPutt()&&result!=='pen';camP.lerp(tp,a);camL.lerp(tl,fl_?1-Math.exp(-dt*Math.max(k,10)):a);cam.position.copy(camP);cam.lookAt(camL);
+ {const gz=gh(tp.x,-tp.z)+(lowCam?.08:.7);if(tp.y<gz)tp.y=gz}
+ if(H&&(H.isl||(H.sea&&H.sea.c))&&!lowCam&&tl){for(let it=0;it<10;it++){let blk=0;for(let i=1;i<10;i++){const f=i/12,x=tp.x+(tl.x-tp.x)*f,z=tp.z+(tl.z-tp.z)*f,y=tp.y+(tl.y-tp.y)*f;if(gh(x,-z)>y-.25){blk=1;break}}if(!blk)break;tp.y+=2.5}}
+ const lc_=lowCam;lowCam=0;
+ const a=1-Math.exp(-dt*k),fl_=F&&st==='fly'&&!isPutt()&&result!=='pen';camP.lerp(tp,a);camL.lerp(tl,fl_?1-Math.exp(-dt*Math.max(k,10)):a);
+ if(H){const r_=1.2;let m=gh(camP.x,-camP.z);for(const[ox,oz]of[[r_,0],[-r_,0],[0,r_],[0,-r_]])m=Math.max(m,gh(camP.x+ox,-(camP.z+oz)));m=Math.max(m,gmH(camP.x,-camP.z));const mz=m+(lc_?.08:.6);if(camP.y<mz)camP.y=mz}
+ cam.position.copy(camP);cam.lookAt(camL);
  if(F&&(st==='fly'||st==='rest')&&result!=='pen'&&result!=='cup'){const bp=_cv1.set(F.x,F.z,-F.y),q=_cv2.copy(bp).project(cam);const ox=Math.max(0,Math.abs(q.x)-.5),oy=Math.max(0,q.y-.5,-.72-q.y);
   if(q.z>1||ox>0||oy>0){const w=q.z>1?.6:clamp((ox+oy)*1.6,0,.6);camL.lerp(bp,w);cam.lookAt(camL)}}
  ribUpd();

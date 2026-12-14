@@ -239,7 +239,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261214-005828';
+const BUILD='20261214-113735';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1044,18 +1044,22 @@ function detBuild(x,y){detClear();const l=lieAt(x,y);if(l==='water')return;DET.a
   ps.set(lx,gh(x+lx,y-lz)-g0,lz);e.set((rr()-.5)*PR.lean,rr()*TAU,(rr()-.5)*PR.lean,'YXZ');q.setFromEuler(e);sc.set(PR.w*(.75+.5*rr()),hh,hh);m4.compose(ps,q,sc);im.setMatrixAt(i,m4);
   const k=1+(.78+.42*rr()-1)*f+(f<1?(1-f)*-.04:0),y_=l==='rough'&&rr()<.12?.18*f:0;col.setRGB(Math.min(1,base.r*k*1.1+y_),Math.min(1,base.g*k*1.08+y_*.8),Math.min(1,base.b*k));col.convertSRGBToLinear();im.setColorAt(i,col)}
  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.receiveShadow=true;DET.g.add(im)}
-function repBall(x){const pa=REPD.pa;if(pa&&pa.length>=8){const n=pa.length/4,tf=pa[(n-1)*4]*.95,tt=x<.45?.03*x:.0135+(tf-.0135)*(1-Math.exp(-(x-.45)*1.8));let i=1;while(i<n-1&&pa[i*4]<tt)i++;const a=(i-1)*4,b=i*4,u=clamp((tt-pa[a])/Math.max(1e-6,pa[b]-pa[a]),0,1);return V(pa[a+1]+(pa[b+1]-pa[a+1])*u,pa[a+2]+(pa[b+2]-pa[a+2])*u,pa[a+3]+(pa[b+3]-pa[a+3])*u)}
- const v=REPD.v,tf=Math.max(.4,2*v.vh/G_)*.9,tt=x<.45?.03*x:.0135+(tf-.0135)*(1-Math.exp(-(x-.45)*1.8)),z0=gh(REPD.x,REPD.y)+.03;return V(REPD.x+v.vx*tt,REPD.y+v.vy*tt,z0+v.vh*tt-.5*G_*tt*tt)}
-const RTN=48,repTr=(()=>{const g=new THREE.BufferGeometry(),p=new Float32Array(RTN*2*3),c=new Float32Array(RTN*2*3),ix=[];for(let i=0;i<RTN-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(ix);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
- const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false}));m.frustumCulled=false;m.visible=false;S.add(m);return m})();
+function repBall(x,T){const pa=REPD.pa;if(pa&&pa.length>=8){const n=pa.length/4,tf=pa[(n-1)*4]*.95,tt=T!=null?T:x<.45?.03*x:.0135+(tf-.0135)*(1-Math.exp(-(x-.45)*1.8));let i=1;repBall.tt=tt;while(i<n-1&&pa[i*4]<tt)i++;const a=(i-1)*4,b=i*4,u=clamp((tt-pa[a])/Math.max(1e-6,pa[b]-pa[a]),0,1);return V(pa[a+1]+(pa[b+1]-pa[a+1])*u,pa[a+2]+(pa[b+2]-pa[a+2])*u,pa[a+3]+(pa[b+3]-pa[a+3])*u)}
+ const v=REPD.v,tf=Math.max(.4,2*v.vh/G_)*.9,tt=T!=null?T:x<.45?.03*x:.0135+(tf-.0135)*(1-Math.exp(-(x-.45)*1.8)),z0=gh(REPD.x,REPD.y)+.03;repBall.tt=tt;return V(REPD.x+v.vx*tt,REPD.y+v.vy*tt,z0+v.vh*tt-.5*G_*tt*tt)}
+const RTN=120,repTr=(()=>{const g=new THREE.BufferGeometry(),p=new Float32Array(RTN*2*3),c=new Float32Array(RTN*2*4),v=new Float32Array(RTN*2),ix=[];for(let i=0;i<RTN-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}for(let i=0;i<RTN;i++){v[i*2]=1;v[i*2+1]=-1}g.setIndex(ix);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aC',new THREE.BufferAttribute(c,4));g.setAttribute('aV',new THREE.BufferAttribute(v,1));
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute vec4 aC;attribute float aV;varying vec4 vC;varying float vV;void main(){vC=aC;vV=aV;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec4 vC;varying float vV;void main(){float d=abs(vV),core=1.-smoothstep(.12,.34,d),gl=pow(1.-d,1.8);vec3 c=mix(vC.rgb,vec3(1.,.99,.94),core*.9);gl_FragColor=vec4(c,vC.a*clamp(gl*.75+core,0.,1.));}'}));m.renderOrder=29;m.frustumCulled=false;m.visible=false;S.add(m);return m})();
 const repFl=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,240,200,.85)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,toneMapped:false}));sp.visible=false;sp.renderOrder=30;S.add(sp);return sp})();
-function repTrUpd(x){if(x<=0){repTr.visible=false;repFl.visible=false;return}
- const p=repTr.geometry.attributes.position,c=repTr.geometry.attributes.color,span=Math.min(x,.55),cp=cam.position,tmp=new THREE.Vector3(),dir=new THREE.Vector3(),sd=new THREE.Vector3();
- for(let i=0;i<RTN;i++){const u=i/(RTN-1),xx=Math.max(0,x-span*(1-u)),a=repBall(xx),b=repBall(Math.max(0,xx-.01));dir.subVectors(a,b);if(dir.lengthSq()<1e-10)dir.set(0,1,0);tmp.subVectors(cp,a);sd.crossVectors(dir,tmp).normalize();
-  const wd=.004+.022*u*u,k=u*u*(1-Math.min(1,Math.max(0,x-2)/.6));p.setXYZ(i*2,a.x+sd.x*wd,a.y+sd.y*wd,a.z+sd.z*wd);p.setXYZ(i*2+1,a.x-sd.x*wd,a.y-sd.y*wd,a.z-sd.z*wd);
-  c.setXYZ(i*2,k,k*.95,k*.8);c.setXYZ(i*2+1,k,k*.95,k*.8)}
+const repHd=(()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:repFl.material.map,color:0xffd9a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false}));sp.visible=false;sp.renderOrder=31;S.add(sp);return sp})();
+function repTrUpd(x){if(x<=0){repTr.visible=false;repFl.visible=false;repHd.visible=false;return}
+ const p=repTr.geometry.attributes.position,c=repTr.geometry.attributes.aC,cp=cam.position,tmp=new THREE.Vector3(),dir=new THREE.Vector3(),sd=new THREE.Vector3(),hd=repBall(x),tN=repBall.tt,fo=REP?clamp((REP.end-REP.t)/.5,0,1):1,tf_=Math.tan(cam.fov*D2R/2)/Math.max(200,Hh||600);
+ let pr=repBall(0,0);for(let i=0;i<RTN;i++){const u=i/(RTN-1),a=i===RTN-1?hd:repBall(0,tN*(1-(1-u)*(1-u))),nx=i<RTN-1?repBall(0,tN*(1-(1-(i+1)/(RTN-1))*(1-(i+1)/(RTN-1)))):null;
+  if(nx)dir.subVectors(nx,a);else dir.subVectors(a,pr);if(dir.lengthSq()<1e-12)dir.set(0,1,0);pr=a;tmp.subVectors(cp,a);const dc=tmp.length();sd.crossVectors(dir,tmp).normalize();
+  const wd=Math.max(.012,dc*tf_*(11+9*u))*Math.min(1,.35+u*4),e=Math.min(1,u*6);p.setXYZ(i*2,a.x+sd.x*wd,a.y+sd.y*wd,a.z+sd.z*wd);p.setXYZ(i*2+1,a.x-sd.x*wd,a.y-sd.y*wd,a.z-sd.z*wd);
+  const r_=1,g_=.22+.6*u*u,b_=.04+.3*u*u*u,al=(.72+.28*u)*e*fo;c.setXYZW(i*2,r_,g_,b_,al);c.setXYZW(i*2+1,r_,g_,b_,al)}
  p.needsUpdate=c.needsUpdate=true;repTr.visible=true;
+ {const dc=cp.distanceTo(hd),sc=Math.max(.16,dc*tf_*52);repHd.position.copy(hd);repHd.scale.set(sc,sc,1);repHd.material.opacity=.9*fo*Math.min(1,x/.08);repHd.visible=true}
  const fl=1-x/.28;repFl.visible=fl>0;if(fl>0){const b0=repBall(0);repFl.position.copy(b0);repFl.material.opacity=fl;const sc=.12+.55*(1-fl);repFl.scale.set(sc,sc,1)}}
 const repLn=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false}));repLn.frustumCulled=false;repLn.visible=false;S.add(repLn);
 const ballSh=new THREE.Mesh(shG,new THREE.MeshBasicMaterial({color:0x0b200b,transparent:true,opacity:.35,depthWrite:false}));ballSh.rotation.x=-Math.PI/2;S.add(ballSh);
@@ -2426,7 +2430,7 @@ function repInset(){if(!repInsetOn()||!R.setScissorTest)return;
  const th=clamp((REPD.st||0)*7,-22,22)*D2R,dx=ux*Math.cos(th)+nx*Math.sin(th),dy=uy*Math.cos(th)+ny*Math.sin(th),L=.9,bend=clamp((REPD.sd||0)/16,-1,1)*.32,
   PT=q=>{const f=q/L;return [dx*q+nx*bend*f*f,dy*q+ny*bend*f*f]};
  let sNow=0;if(u>U0){sNow=L*Math.min(1.2,(u-U0)/.52);const p=PT(sNow);bp.x+=p[0];bp.z-=p[1];bp.y+=Math.min(sNow*.15,.12)}
- repPose(ti,false);ballM.position.copy(bp);ballM.scale.setScalar(1);ballM.visible=true;repTr.visible=false;repFl.visible=false;
+ repPose(ti,false);ballM.position.copy(bp);ballM.scale.setScalar(1);ballM.visible=true;repTr.visible=false;repFl.visible=false;repHd.visible=false;
  const c0=repBall(0);c0.x+=ux*.32;c0.z-=uy*.32;icam.position.set(c0.x,c0.y+2,c0.z);icam.fov=34;icam.up.set(ux,0,-uy);icam.lookAt(c0);icam.aspect=w/h;icam.updateProjectionMatrix();
  icam.updateMatrixWorld();{const pr=[],q3=new THREE.Vector3();for(let i=0;i<=24;i++){const p=PT(L*i/24);q3.set(b0.x+p[0],b0.y,b0.z-p[1]).project(icam);pr.push([x+(q3.x+1)/2*w,y+(1-q3.y)/2*h])}const sc=p=>{q3.copy(p).project(icam);return [x+(q3.x+1)/2*w,y+(1-q3.y)/2*h]},bs=sc(bp),be=sc(bp.clone().add(new THREE.Vector3(nx,0,-ny).multiplyScalar(.0213))),rr=Math.max(2,Math.hypot(be[0]-bs[0],be[1]-bs[1])),gh_=[];
   for(let q=L/13;q<sNow-L/26;q+=L/13){const p=PT(q);gh_.push(sc(new THREE.Vector3(b0.x+p[0],b0.y+Math.min(q*.15,.12),b0.z-p[1])))}REP.ip={pr,s:sNow/L,b:bs,gh:gh_,r:rr}}
@@ -2481,7 +2485,7 @@ function frame(now){
    const p=V(o.ball.x,o.ball.y,gh(o.ball.x,o.ball.y)),d=cam.position.distanceTo(p),k=clamp(d/9,1,22);oBall.position.copy(p);oBall.position.y+=.03*k;oBall.scale.setScalar(k);oTag.position.copy(p);oTag.position.y+=.07*k+d*.012;oTag.scale.set(d*.075,d*.075*96/256,1)}}
  if(st==='replay'&&REP&&REPD){const x=Math.max(0,REP.t-REP.imp),bp=repBall(x),v=REPD.v,z0=gh(REPD.x,REPD.y)+.03,tt=0;ballM.scale.setScalar(1+Math.min(2.5,cam.position.distanceTo(bp)/14));ballM.position.copy(bp);cupBall.visible=false;repTrUpd(REP.t>REP.imp?x:0);
   repLn.visible=false;if(0){const t0=Math.max(0,tt-.035),a=repLn.geometry.attributes.position;a.setXYZ(0,REPD.x+v.vx*t0,z0+v.vh*t0-.5*G_*t0*t0,-(REPD.y+v.vy*t0));a.setXYZ(1,bp.x,bp.y,bp.z);a.needsUpdate=true;repLn.material.opacity=.75*Math.max(0,1-x/1.6)}}
- else{repLn.visible=false;repTr.visible=false;repFl.visible=false}
+ else{repLn.visible=false;repTr.visible=false;repFl.visible=false;repHd.visible=false}
  ballSh.visible=st!=='replay'&&result!=='cup'&&(!Q.hi||bh>.5);ballSh.position.copy(V(bx,by,gh(bx,by)+.03));ballSh.scale.setScalar(.06*bs*(1+bh*.02));ballSh.material.opacity=.35/(1+bh*.08);
  {const fp=fl?V(F.x,F.y,F.z):GF.root.position;sun.target.position.copy(fp);sun.position.copy(fp).addScaledVector(SUN,140);sun.target.updateMatrixWorld()}
  flagG.visible=!(isPutt()&&(st==='fly'||st==='rest'));const fd=cam.position.distanceTo(flagG.position);flagG.scale.setScalar(clamp(fd/45,1,6));

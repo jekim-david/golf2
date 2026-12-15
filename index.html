@@ -239,7 +239,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261215-172910';
+const BUILD='20261215-174756';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -1507,6 +1507,8 @@ function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
   qH=qh.clone().slerp(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fv,yv,zv)),look*(isPutt()?.9:.6+.35*gPow))}
  /* head tilt: unchanged through the backswing and downswing; after impact (follow-through) the head tilts a little like a real golfer's finish */
  if(!isPutt()){const k_=clamp(gPow/.6,0,1),w_=k_*k_*(3-2*k_),A_=AD[club]||AD[3],fv_=new THREE.Vector3(A_.D,.03,0).sub(mhRL(g,B.head)).normalize();if(w_>0)qH=new THREE.Quaternion().setFromAxisAngle(fv_,.22*w_).multiply(qH)}
+ /* follow-through: the head keeps the look it has just after impact (eyes down where the ball was, tilted) all the way to the finish */
+ if(!isPutt()){if(gPow<.55)M.hq=null;else{if(!M.hq&&gPow>=.62)M.hq=qH.clone();if(M.hq){const k_=clamp((gPow-.55)/.15,0,1);qH=qH.clone().slerp(M.hq,k_*k_*(3-2*k_))}}}
  mhSetQ(g,B.neck_01,qc.clone().slerp(qH,.5).multiply(R(B.neck_01)));mhSetQ(g,B.head,qH.clone().multiply(R(B.head)));
  /* arms: wrists sit up the grip from the hand centres */
  if(ADP.solve&&pk_>=0&&!(M.adl||(M.adl={}))[pk_]&&Math.abs(gal)<.02&&Math.abs(ghg)<.02&&gExt<.01&&!gLead){const fn0=_cz.clone().addScaledVector(cd,-_cz.dot(cd)).normalize(),cb0=.7,sb0=Math.sqrt(1-cb0*cb0),Z0=fn0.clone().multiplyScalar(-1),X0=cd.clone().multiplyScalar(-1),Y0=new THREE.Vector3().crossVectors(Z0,X0).multiplyScalar(sb0).addScaledVector(cd,cb0).normalize();

@@ -239,7 +239,7 @@ body.land .mn>.mhd,body.land .mn>.ms-how,body.land .mn>.mgo{grid-column:1/-1}bod
 if(!window.__NO3D){
 const $=id=>document.getElementById(id);
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261215-152405';
+const BUILD='20261215-163347';
 (()=>{if(typeof location==='undefined'||!/.github.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  const chk=()=>fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('bg_upd')===m[1])return;sessionStorage.setItem('bg_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
@@ -821,20 +821,21 @@ function islWaterMat(){const m=new THREE.MeshStandardMaterial({color:0xffffff,ro
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWw;varying float vRr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRr=length(position.xz);vWw=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vWw;varying float vRr;uniform float uT;uniform vec2 uWD;uniform float uWS;uniform sampler2D uSM;uniform vec4 uSR;
-void wv_(float lam,float an,float st,vec2 w,float t,float dist,inout vec2 g,inout float h,inout float am){float c=cos(an),s=sin(an);vec2 dd=vec2(uWD.x*c-uWD.y*s,uWD.x*s+uWD.y*c);
- float k=6.2832/lam,om=sqrt(9.8*k),ph=k*dot(dd,w)-om*t,fd=1.-smoothstep(lam*22.,lam*80.,dist),A=st/k*fd;h+=A*sin(ph);g+=dd*(A*k*cos(ph));am+=A;}`).replace('#include <color_fragment>',`#include <color_fragment>
- vec2 gW_=vec2(0.);float hW_=0.,aW_=0.;{vec2 w=vWw.xz;float t=uT,dist=length(vWw-cameraPosition),q=mix(.35,1.,uWS);
-  wv_(17.,.12,.05*q,w,t,dist,gW_,hW_,aW_);wv_(12.3,-.31,.045*q,w,t,dist,gW_,hW_,aW_);wv_(8.1,.52,.042*q,w,t,dist,gW_,hW_,aW_);wv_(5.3,-.68,.04*q,w,t,dist,gW_,hW_,aW_);wv_(3.7,.93,.035*q,w,t,dist,gW_,hW_,aW_);
-  wv_(2.45,-1.1,.032*q,w,t,dist,gW_,hW_,aW_);wv_(1.6,.37,.028*q,w,t,dist,gW_,hW_,aW_);wv_(1.03,-.5,.024*q,w,t,dist,gW_,hW_,aW_);wv_(.66,1.25,.02*q,w,t,dist,gW_,hW_,aW_);}
+float h_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1.,0.)),f.x),mix(h_(i+vec2(0.,1.)),h_(i+vec2(1.,1.)),f.x),f.y);}
+void wv_(float lam,float an,float st,float sd,vec2 w,float t,float dist,inout vec2 g,inout float h,inout float am){float c=cos(an),s=sin(an);vec2 dd=vec2(uWD.x*c-uWD.y*s,uWD.x*s+uWD.y*c);
+ float k=6.2832/lam,om=sqrt(9.8*k),ph=k*dot(dd,w)-om*t+sd*6.2832,fd=1.-smoothstep(lam*12.,lam*50.,dist),gm=.15+1.7*n2_(w/(lam*2.2)+vec2(sd*37.,sd*91.)-dd*t*.1),A=st/k*fd*gm;h+=A*sin(ph);g+=dd*(A*k*cos(ph));am+=A;}`).replace('#include <color_fragment>',`#include <color_fragment>
+ vec2 gW_=vec2(0.);float hW_=0.,aW_=0.;{vec2 w=vWw.xz;float t=uT,dist=length(vWw-cameraPosition),q=mix(.35,1.,uWS);w+=(vec2(n2_(w*.009+vec2(uT*.012,0.)),n2_(w*.009+vec2(31.7,17.3)-vec2(0.,uT*.012)))-.5)*34.+(vec2(n2_(w*.021+vec2(uT*.025,0.)),n2_(w*.021+vec2(31.7,17.3)-vec2(0.,uT*.025)))-.5)*14.+(vec2(n2_(w*.11+vec2(5.1,uT*.05)),n2_(w*.11+vec2(uT*.05,9.7)))-.5)*2.2;
+  wv_(17.00,0.12,0.03*q,0.13,w,t,dist,gW_,hW_,aW_);wv_(13.10,-0.42,0.03*q,0.71,w,t,dist,gW_,hW_,aW_);wv_(9.70,0.61,0.034*q,0.29,w,t,dist,gW_,hW_,aW_);wv_(7.30,-0.18,0.042*q,0.87,w,t,dist,gW_,hW_,aW_);wv_(5.60,0.95,0.04*q,0.41,w,t,dist,gW_,hW_,aW_);wv_(4.10,-0.77,0.037*q,0.06,w,t,dist,gW_,hW_,aW_);wv_(3.20,0.33,0.034*q,0.58,w,t,dist,gW_,hW_,aW_);wv_(2.30,-1.2,0.031*q,0.93,w,t,dist,gW_,hW_,aW_);wv_(1.75,0.8,0.028*q,0.37,w,t,dist,gW_,hW_,aW_);wv_(1.21,-0.45,0.025*q,0.64,w,t,dist,gW_,hW_,aW_);wv_(0.87,1.4,0.022*q,0.19,w,t,dist,gW_,hW_,aW_);wv_(0.61,-0.95,0.019*q,0.81,w,t,dist,gW_,hW_,aW_);}
  vec2 uv_=vec2((vWw.x-uSR.x)/uSR.z,(-vWw.z-uSR.y)/uSR.w);float sh_=(uv_.x>0.&&uv_.x<1.&&uv_.y>0.&&uv_.y<1.)?texture2D(uSM,uv_).r:0.;
  vec3 col_=mix(vec3(.012,.085,.14),vec3(.025,.2,.27),smoothstep(0.,.45,sh_));col_=mix(col_,vec3(.06,.44,.44),smoothstep(.45,1.,sh_));
- float hn_=aW_>1e-4?hW_/aW_:0.;col_+=vec3(.01,.05,.055)*clamp(hn_*1.6,0.,1.);
- float nz_=.5+.5*sin(vWw.x*.9+sin(vWw.z*.7)*2.+uT*.8)*sin(vWw.z*1.1-sin(vWw.x*.5)*2.-uT*.6);
- float fo_=smoothstep(.5,.85,hn_*(.55+.6*nz_))*smoothstep(.35,1.,uWS)*.7*(1.-smoothstep(150.,600.,length(vWw-cameraPosition)));
+ float hn_=aW_>1e-4?hW_/aW_:0.;col_+=vec3(.01,.05,.055)*clamp(hn_*1.6,0.,1.)*n2_(vWw.xz*.05+3.1);
+ float nz_=n2_(vWw.xz*.45+uT*.15)*.6+n2_(vWw.xz*1.3-uT*.2)*.4;
+ float fo_=smoothstep(.55,.9,hn_*(.5+.7*nz_))*smoothstep(.55,.85,n2_(vWw.xz*.07+uWD*uT*.3)+.3*n2_(vWw.xz*.23-uWD*uT*.2))*smoothstep(.35,1.,uWS)*.8*(1.-smoothstep(150.,600.,length(vWw-cameraPosition)));
  diffuseColor.rgb=mix(col_,vec3(.86,.92,.94),fo_*.75);diffuseColor.a=mix(mix(.965,.5,sh_),1.,fo_*.6)*(1.-smoothstep(.9,1.,vRr));`).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
  {vec2 w=vWw.xz;float t=uT,df=1.-smoothstep(30.,260.,length(vWw-cameraPosition));
-  float hu=.03*cos(.62*w.x+.31*w.y+1.1*t)+.02*cos(1.37*w.x-.83*w.y+1.7*t)+.01*cos(2.9*w.x+2.3*w.y+2.6*t);
-  float hv=.025*cos(.41*w.y-.27*w.x+.9*t)+.018*cos(1.21*w.y+.97*w.x+1.4*t)+.01*cos(3.1*w.y-1.9*w.x+2.2*t);
+  vec2 o1=uWD*t*.6,o2=vec2(-uWD.y,uWD.x)*t*.35;float e=.15,n0=n2_(w*.9+o1)+.5*n2_(w*2.3+o2),nx=n2_((w+vec2(e,0.))*.9+o1)+.5*n2_((w+vec2(e,0.))*2.3+o2),ny=n2_((w+vec2(0.,e))*.9+o1)+.5*n2_((w+vec2(0.,e))*2.3+o2);float hu=(nx-n0)/e*.05;
+  float hv=(ny-n0)/e*.05;{float wf_=1.-smoothstep(700.,1600.,length(vWw-cameraPosition)),ee_=1.2;vec2 o3_=uWD*t*.25;float a0_=n2_(w*.16+o3_)+.5*n2_(w*.07-o3_*.5),ax_=n2_((w+vec2(ee_,0.))*.16+o3_)+.5*n2_((w+vec2(ee_,0.))*.07-o3_*.5),ay_=n2_((w+vec2(0.,ee_))*.16+o3_)+.5*n2_((w+vec2(0.,ee_))*.07-o3_*.5);hu=hu*df+(ax_-a0_)/ee_*.9*wf_*mix(.4,1.,uWS);hv=hv*df+(ay_-a0_)/ee_*.9*wf_*mix(.4,1.,uWS);df=1.;}
   normal=normalize((viewMatrix*vec4(-gW_.x-hu*df,1.,-gW_.y-hv*df,0.)).xyz);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);totalEmissiveRadiance+=vec3(.2,.3,.4)*fr*.2;}`)};
  return m}
@@ -1515,35 +1516,38 @@ function mhPose(g,hand,hand2,cd,aL,aR,pL,pR,tilt,look){const M=g.mh,B=M.B;
  const frame_=sd=>{const Z=fn.clone().multiplyScalar(sd),X0=cd.clone().multiplyScalar(sd),Y=new THREE.Vector3().crossVectors(Z,X0).multiplyScalar(sb).addScaledVector(cd,cb).normalize(),X=new THREE.Vector3().crossVectors(Y,Z);return{X,Y,Z}};
  {[['l',hand,-1],['r',hand2,1]].forEach(([sn,T,sd])=>{const cl=B['clavicle_'+sn],u=B['upperarm_'+sn];if(!cl)return;const f=frame_(sd),W=T.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,u),d=W.distanceTo(S);if(d<=reach*.97)return;
   const Pc=mhRL(g,cl),c0=S.clone().sub(Pc).normalize(),k=Math.min(1,(d-reach*.97)/.08),c1=c0.clone().addScaledVector(W.clone().sub(S).normalize(),.9*k).normalize(),ang=c0.angleTo(c1),lim=.5;
-  if(ang>lim)c1.copy(c0).lerp(c1,lim/ang).normalize();mhSetQ(g,cl,new THREE.Quaternion().setFromUnitVectors(c0,c1).multiply(Q(cl)))})}
+  if(ang>lim)c1.copy(c0.clone().lerp(c1,lim/ang).normalize());mhSetQ(g,cl,new THREE.Quaternion().setFromUnitVectors(c0,c1).multiply(Q(cl)))})}
  /* keep the lead upper arm in front of the chest (no arm through the torso at the top): push the grip forward along the chest normal */
- {const fw=_w1.set(1,0,0).applyQuaternion(Q(g.chest)).clone(),C=mhRL(g,B.spine_03),hk=clamp((hand.y-(C.y-.22))/.15,0,1);M.dep=[];
-  if(hk>0){/* lead shoulder protracts across the chest at the top */const cl=B.clavicle_l,Pc=mhRL(g,cl),S=mhRL(g,B.upperarm_l),c0=S.clone().sub(Pc).normalize(),c1=c0.clone().addScaledVector(fw,.6*hk).normalize(),a=c0.angleTo(c1),lim=.32;if(a>lim)c1.copy(c0).lerp(c1,lim/a).normalize();mhSetQ(g,cl,new THREE.Quaternion().setFromUnitVectors(c0,c1).multiply(Q(cl)))}
+ {const fw=_w1.set(1,0,0).applyQuaternion(Q(g.chest)).clone(),C=mhRL(g,B.spine_03),hk0_=clamp((hand.y-(C.y-.3))/.3,0,1),hk=hk0_*hk0_*(3-2*hk0_);M.dep=[];
+  if(hk>0){/* lead shoulder protracts across the chest at the top */const cl=B.clavicle_l,Pc=mhRL(g,cl),S=mhRL(g,B.upperarm_l),c0=S.clone().sub(Pc).normalize(),c1=c0.clone().addScaledVector(fw,.6*hk).normalize(),a=c0.angleTo(c1),lim=.32;if(a>lim)c1.copy(c0.clone().lerp(c1,lim/a).normalize());mhSetQ(g,cl,new THREE.Quaternion().setFromUnitVectors(c0,c1).multiply(Q(cl)))}
   if(hk>0&&!g.f){const dl=new THREE.Vector3(0,-.025*hk,0);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}
-  for(let it=0;it<5&&hk>0;it++){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),E=ik(S,W,M.la[0],M.la[1],PL),dep=S.clone().add(E).multiplyScalar(.5).sub(C).dot(fw),need=(MHK.cd-dep)*hk;M.dep.push(+dep.toFixed(3));if(need<=.004)break;
+  for(let it=0;it<5&&hk>0;it++){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),E=ik(S,W,M.la[0],M.la[1],PL),dep=S.clone().add(E).multiplyScalar(.5).sub(C).dot(fw),need=(MHK.cd-dep)*hk;M.dep.push(+dep.toFixed(3));if(need<=0)break;
   const dl=fw.clone().multiplyScalar(need*2);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
  if(gPow>0){const SL=mhRL(g,B.upperarm_l),SR=mhRL(g,B.upperarm_r),sv=SR.clone().sub(SL),sm=SL.clone().add(SR).multiplyScalar(.5),pp_=new THREE.Vector3(-sv.z,0,sv.x).normalize();if(pp_.dot(new THREE.Vector3(.4,0,-1))<0)pp_.negate();const ad=pp_.clone().add(new THREE.Vector3(0,PW.au,0)).normalize(),hw=sv.length()/2,ln=Math.sqrt(Math.max(.01,(reach*PW.rk)**2-hw*hw))+.075;const ht=sm.addScaledVector(ad,ln),o2=hand2.clone().sub(hand),fL=frame_(-1),fR=frame_(1),oL=new THREE.Vector3().addScaledVector(fL.Y,-MHK.gy).addScaledVector(fL.Z,-MHK.gz),oR=new THREE.Vector3().addScaledVector(fR.Y,-MHK.gy).addScaledVector(fR.Z,-MHK.gz).add(o2),rr=reach*.985;
   for(let it=0;it<16;it++){const uL=ht.clone().sub(SL),uR=ht.clone().add(o2).sub(SR),eL=uL.length()-rr-.08,eR=uR.length()-rr-.08;if(Math.abs(eL)<.003&&Math.abs(eR)<.003)break;ht.addScaledVector(uL.normalize(),-eL*.6).addScaledVector(uR.normalize(),-eR*.6)}
   const dl=ht.sub(hand).multiplyScalar(gPow);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}
  /* if the model's lead arm cannot reach the rig's grip (top of backswing / finish), slide the club (and trail hand) to the hand */
- if(gPow<.5){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),d=W.distanceTo(S);
-  if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
+ const wS=1-sm(.25,.75,gPow);if(wS>0){const f=frame_(-1),W=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),S=mhRL(g,B.upperarm_l),d=W.distanceTo(S);
+  if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W).multiplyScalar(wS);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
  /* trail hand: slide up the grip (towards the lead hand) to the nearest point its arm can reach */
- if(gPow<.5){const f=frame_(1),S=mhRL(g,B.upperarm_r),B0=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),v=B0.sub(S),s0=-v.dot(cd),c2=v.lengthSq()-s0*s0,r2=reach*reach,s1=hand2.clone().sub(hand).dot(cd);
+ if(wS>0){const f=frame_(1),S=mhRL(g,B.upperarm_r),B0=hand.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),v=B0.sub(S),s0=-v.dot(cd),c2=v.lengthSq()-s0*s0,r2=reach*reach,s1=hand2.clone().sub(hand).dot(cd);
   let sv=s1;if(c2>=r2)sv=Math.max(.045,Math.min(s1,s0));else{const hw=Math.sqrt(r2-c2),lo=s0-hw,hi=s0+hw;if(s1<lo||s1>hi)sv=Math.max(.045,Math.min(s1,s1>hi?hi:lo))}
-  if(Math.abs(sv-s1)>1e-4)hand2=hand.clone().addScaledVector(cd,sv)}
- if(gPow<.5){const f=frame_(1),S=mhRL(g,B.upperarm_r),W=hand2.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),d=W.distanceTo(S);
-  if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
+  if(Math.abs(sv-s1)>1e-4)hand2=hand.clone().addScaledVector(cd,s1+(sv-s1)*wS)}
+ if(wS>0){const f=frame_(1),S=mhRL(g,B.upperarm_r),W=hand2.clone().addScaledVector(f.Y,-MHK.gy).addScaledVector(f.Z,-MHK.gz),d=W.distanceTo(S);
+  if(d>reach){const dl=S.clone().addScaledVector(W.clone().sub(S).normalize(),reach).sub(W).multiplyScalar(wS);hand=hand.clone().add(dl);hand2=hand2.clone().add(dl);g.club.position.add(dl);g.club.updateMatrixWorld(true)}}
  [[B.upperarm_l,B.lowerarm_l,B.hand_l,hand,PL,-1],[B.upperarm_r,B.lowerarm_r,B.hand_r,hand2,PR,1]].forEach(([u,l,h,T,pole,sd])=>{
   let {X,Y,Z}=frame_(sd);
   if(sd<0){/* lead wrist: roll the hand round the shaft and vary the diagonal so the back of the hand lines up with the forearm (flat lead wrist) */
    const S0=mhRL(g,u),qa=new THREE.Quaternion();let bc=1e9,bp=0,bb=cb;
-   for(const c2 of[.3,.4,.5,.6,.7,.8,.9])for(let ph=-2.4;ph<=2.401;ph+=.15){const s2=Math.sqrt(1-c2*c2),Zr=fn.clone().negate(),Yr=new THREE.Vector3().crossVectors(Zr,cd.clone().negate()).multiplyScalar(s2).addScaledVector(cd,c2).normalize();qa.setFromAxisAngle(cd,ph);Yr.applyQuaternion(qa);Zr.applyQuaternion(qa);
+   const lw=(c2,ph)=>{const s2=Math.sqrt(1-c2*c2),Zr=fn.clone().negate(),Yr=new THREE.Vector3().crossVectors(Zr,cd.clone().negate()).multiplyScalar(s2).addScaledVector(cd,c2).normalize();qa.setFromAxisAngle(cd,ph);Yr.applyQuaternion(qa);Zr.applyQuaternion(qa);const Wc=T.clone().addScaledVector(Yr,-MHK.gy).addScaledVector(Zr,-MHK.gz),Ec=ik(S0,Wc,M.la[0],M.la[1],pole);return Yr.angleTo(Wc.sub(Ec))+.1*Math.abs(ph)+.3*Math.abs(c2-cb)};
+   if(M.lph!=null){let lb=1e9,lp=M.lph,lc=M.lcb;for(let c2=Math.max(.3,M.lcb-.2);c2<=Math.min(.9,M.lcb+.2)+1e-6;c2+=.05)for(let ph=Math.max(-2.4,M.lph-.4);ph<=Math.min(2.4,M.lph+.4)+1e-6;ph+=.05){const c_=lw(c2,ph)+.5*Math.abs(ph-M.lph)+.5*Math.abs(c2-M.lcb);if(c_<lb){lb=c_;lp=ph;lc=c2}}bc=lb;bp=lp;bb=lc}
+   if(M.lph==null)for(const c2 of[.3,.4,.5,.6,.7,.8,.9])for(let ph=-2.4;ph<=2.401;ph+=.15){const s2=Math.sqrt(1-c2*c2),Zr=fn.clone().negate(),Yr=new THREE.Vector3().crossVectors(Zr,cd.clone().negate()).multiplyScalar(s2).addScaledVector(cd,c2).normalize();qa.setFromAxisAngle(cd,ph);Yr.applyQuaternion(qa);Zr.applyQuaternion(qa);
     const Wc=T.clone().addScaledVector(Yr,-MHK.gy).addScaledVector(Zr,-MHK.gz),Ec=ik(S0,Wc,M.la[0],M.la[1],pole),cst=Yr.angleTo(Wc.sub(Ec))+.1*Math.abs(ph)+.3*Math.abs(c2-cb);if(cst<bc){bc=cst;bp=ph;bb=c2}}
-   if(M.lph==null){M.lph=bp;M.lcb=bb}M.lph+=(bp-M.lph)*.35;M.lcb+=(bb-M.lcb)*.35;
+   if(M.lph==null){M.lph=bp;M.lcb=bb}M.lph+=(bp-M.lph)*.5;M.lcb+=(bb-M.lcb)*.5;
    const s2=Math.sqrt(1-M.lcb*M.lcb);Z=fn.clone().negate();Y=new THREE.Vector3().crossVectors(Z,cd.clone().negate()).multiplyScalar(s2).addScaledVector(cd,M.lcb).normalize();qa.setFromAxisAngle(cd,M.lph);Y.applyQuaternion(qa);Z.applyQuaternion(qa);X=new THREE.Vector3().crossVectors(Y,Z)}
   const qH=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));
   const W=T.clone().addScaledVector(Y,-MHK.gy).addScaledVector(Z,-MHK.gz),S=mhRL(g,u),E=ik(S,W,M.la[0],M.la[1],pole);
+  {/* elbow direction: no flips - a big jump of the bend direction round the arm axis is spread over a few frames */const u_=W.clone().sub(S).normalize(),c_=S.clone().addScaledVector(u_,E.clone().sub(S).dot(u_)),e_=E.clone().sub(c_),hl=e_.length(),k_='ep'+sd,pv=M[k_];if(hl>1e-5){e_.divideScalar(hl);if(pv){const p_=pv.clone().addScaledVector(u_,-pv.dot(u_));if(p_.lengthSq()>1e-6){p_.normalize();const a_=Math.acos(clamp(p_.dot(e_),-1,1));if(a_>.25){const ax=new THREE.Vector3().crossVectors(p_,e_);if(ax.lengthSq()<1e-10)ax.copy(u_);ax.normalize();e_.copy(p_).applyAxisAngle(ax,.25+(a_-.25)*.06);E.copy(c_).addScaledVector(e_,hl)}}}M[k_]=e_.clone()}}
   mhAim(g,u,l,E);
   const r0=R(l).clone().invert().multiply(R(h)),qF=qH.clone().multiply(r0.invert()),fy=new THREE.Vector3(0,1,0).applyQuaternion(qF),d=W.clone().sub(mhRL(g,l)).normalize();
   qF.premultiply(new THREE.Quaternion().setFromUnitVectors(fy,d));mhSetQ(g,l,qF);mhSetQ(g,h,qH)});
@@ -1564,8 +1568,8 @@ let REPD=null,REP=null,repSave=null;
 function repStart(){const lp=REPD.lp,DS=(.27-.11*lp)*2.4;REP={t:0,A0:.55,BS:1.05,PZ:.16,DS,ir:0};REP.imp=REP.A0+REP.BS+REP.PZ+DS;REP.end=REP.imp+2.6;st='replay';
  {const P=REPD.P,top=1.15+.75*P,FT=1.15,m0=(2*top/DS)*FT/Math.abs(PW.al);let c=.1;if(m0>1.05){c=m0;for(let i=0;i<30;i++)c=m0*(1-Math.exp(-c))}REP.FT=FT;REP.fc=c}
  repSave={pr:R.getPixelRatio?R.getPixelRatio():Math.min(devicePixelRatio,Q.hi?1.75:1.25),tr:trail.visible,rib:rib.visible};trail.visible=false;rib.visible=false;DET.g.visible=false;document.body&&document.body.classList.add('rep');
- R.setPixelRatio(Math.min(devicePixelRatio||1,3));const c=sun.shadow.camera;c.left=-3.5;c.right=3.5;c.top=3.5;c.bottom=-3.5;c.updateProjectionMatrix();
- if(Q.hi){sun.shadow.mapSize.set(4096,4096);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}cam.fov=36;cam.updateProjectionMatrix()}
+ R.setPixelRatio(Math.min(devicePixelRatio||1,Q.hi?2:1.5));const c=sun.shadow.camera;c.left=-3.5;c.right=3.5;c.top=3.5;c.bottom=-3.5;c.updateProjectionMatrix();
+ cam.fov=36;cam.updateProjectionMatrix()}
 function repEnd(){if(st!=='replay')return;REP=null;document.body&&document.body.classList.remove('rep');R.setPixelRatio(repSave.pr);trail.visible=repSave.tr;rib.visible=repSave.rib;
  const c=sun.shadow.camera;c.left=-24;c.right=24;c.top=24;c.bottom=-24;c.updateProjectionMatrix();if(sun.shadow.mapSize.x!==2048){sun.shadow.mapSize.set(2048,2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  st='rest';restDone()}
@@ -2409,7 +2413,7 @@ function repPose(t,live){const r=REPD,P=r.P,top=1.15+.75*P,thT=1.6*(.55+.45*P),b
  else if(t<b0){const k=(t-REP.A0)/REP.BS;a=top*s3(k);h=thT*s3(Math.min(1,a/(top*.88)))}
  else if(t<d0){const k=(t-b0)/REP.PZ;a=top*(1+.012*Math.sin(Math.PI*k));h=thT*(1-.04*s3(k))}
  else if(t<REP.imp){const k=(t-d0)/REP.DS;if(live&&REP.wh!==2){REP.wh=2;try{whoosh(.35+.65*P)}catch(_){}}a=top*(1-k*k);{const r_=Math.min(1,a/(top*.85));h=thT*.96*s3(r_)}gl=Math.min(1,k*1.6)}
- else{const XF=.42,x=XF*(1-Math.exp(-(t-REP.imp)/XF)),k=Math.min(1,x/REP.FT),c=REP.fc,e=(1-Math.exp(-c*k))/(1-Math.exp(-c));a=PW.al*e;h=PW.hg*e;gp=Math.min(1,e*1.25);gl=Math.exp(-x*2.5);gf=sm(.15,.8,k);if(live&&!REP.hit){REP.hit=1;try{hitSound(r.hd,r.g,'tee',P)}catch(_){}}}
+ else{const XF=.42,x=XF*(1-Math.exp(-(t-REP.imp)/XF)),k=Math.min(1,x/REP.FT),c=REP.fc,e=(1-Math.exp(-c*k))/(1-Math.exp(-c));a=PW.al*e;h=PW.hg*e;{const u_=Math.min(1,e*1.25);gp=u_*u_*(3-2*u_)}gl=Math.exp(-x*2.5);gf=sm(.15,.8,k);if(live&&!REP.hit){REP.hit=1;try{hitSound(r.hd,r.g,'tee',P)}catch(_){}}}
  gal=a;ghg=h;gPow=gp;gLead=gl;gFin=gf;gExt=t>REP.imp-REP.DS*.4?r.ext*Math.min(1,(t-REP.imp+REP.DS*.4)/.35):0;gRed=0;tintGolfer(0);sway.x=sway.z=0;gHip=0;poseGolfer(gal,ghg,sway,false,0,gExt)}
 function repRect(){if(LAND){const ih=Math.round(Hh*.7),iw=Math.round(ih*.56);return{x:W-iw-14,y:46,w:iw,h:ih,ph:Math.round(iw*.46)}}const iw=Math.round(Math.min(W*.37,200)),ph=Math.round(iw*.5),ih=Math.round(Math.min(iw*2.1+ph,Hh*.66));return{x:W-iw-10,y:108,w:iw,h:ih,ph}}
 function repShotLbl(){const r=REPD||{},ex=r.ex||0,ey=r.ey||0,st_=r.st||0,sd=r.sd||0;

@@ -54,3 +54,9 @@ THE SOFTWARE.
 
 ## 직접 제작한 요소
 선수 동작(스윙), 모자·선바이저·선글라스, 클럽, 코스 배치와 지형, 나무 형태, 바다와 설산 배경, 효과음, 아이콘은 게임 코드 안에서 직접 생성됩니다.
+
+## 실사 나무·덤불 (Poly Haven, CC0 1.0)
+- trees_c.webp, trees_n.webp: tree_small_02, island_tree_01, island_tree_02, fir_sapling_medium, searsia_burchellii 모델을 이미지로 구워 만들었습니다 — https://polyhaven.com
+
+## 잔디 질감 (ambientCG, CC0 1.0)
+- turf.jpg(Grass005), rough.jpg(Grass004) — https://ambientcg.com
